@@ -1742,8 +1742,10 @@
         isTtsSpeaking = false;
         window.speechSynthesis.cancel();
       } else if (ttsEnabled) {
-        speakChatMessage('Sistema', 'Lectura por voz activada');
+        ttsQueue.push('Texto a voz activado');
+        processNextTts();
       }
+
     }
 
     function processNextTts() {
