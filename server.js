@@ -78,6 +78,7 @@ app.get('/auth/twitch', (req, res) => {
     'chat:read',
     'chat:edit',
     'user:write:chat',
+    'user:read:emotes',
     'moderator:read:followers',
     'bits:read',
     'channel:read:redemptions',
@@ -85,6 +86,7 @@ app.get('/auth/twitch', (req, res) => {
     'moderator:manage:chat_messages',
     'moderator:manage:banned_users'
   ].join(' ');
+
 
   const params = new URLSearchParams({
     client_id: clientId,
