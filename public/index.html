@@ -779,6 +779,91 @@
     .header-left-cluster { overflow: visible !important; }
     .has-tip::after { z-index: 99999 !important; }
     header { position: relative; z-index: 200 !important; }
+    /* ================= DURACIÓN DEL DIRECTO Y EDITOR DE STREAM ================= */
+    .stream-timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .stream-timer-pill.is-live {
+      background: rgba(220, 38, 38, 0.16);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+    }
+    .live-dot-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #71717a;
+    }
+    .stream-timer-pill.is-live .live-dot-pulse {
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+    }
+    .stream-edit-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 10, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100000;
+    }
+    .stream-edit-modal.open { display: flex; }
+    .stream-edit-card {
+      width: 100%;
+      max-width: 420px;
+      background: #13131b;
+      border: 1px solid rgba(168, 85, 247, 0.55);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .stream-edit-card h3 { font-size: 15px; font-weight: 700; color: #f5f5f8; display: flex; justify-content: space-between; align-items: center; }
+    .stream-field-label { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; display: block; }
+    .game-search-box { position: relative; }
+    .game-suggestions {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      max-height: 200px;
+      overflow-y: auto;
+      background: #0d0d14;
+      border: 1px solid rgba(168, 85, 247, 0.7);
+      border-radius: 10px;
+      display: none;
+      flex-direction: column;
+      z-index: 100001;
+    }
+    .game-suggestions.open { display: flex; }
+    .game-sug-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-size: 12.5px;
+      color: #f5f5f8;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .game-sug-item:hover { background: #24193d; }
+    .stream-targets-row { display: flex; gap: 14px; font-size: 12px; color: var(--text-primary); align-items: center; }
+    .stream-targets-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 
   </style>
 </head>
@@ -872,6 +957,12 @@
     <!-- Fila 4 en móvil (100% Raid) / Derecha en PC (Raid + Salir) -->
     <div class="control-group right" style="flex:0.65;">
       <div class="raid-row">
+                <div class="stream-timer-pill" id="streamTimerPill" title="Duración del directo actual">
+          <span class="live-dot-pulse"></span>
+          <span id="streamTimerText">Offline</span>
+        </div>
+
+        <button class="btn-ghost" onclick="openStreamEditModal()" style="padding:7px 10px;font-size:12px;" title="Editar título y categoría del directo">✏️ Stream</button>
         <button class="btn-ghost btn-raid-toggle" onclick="toggleRaidBar()" id="btnToggleRaid">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
           Raid
@@ -1013,6 +1104,40 @@
     <button class="mod-btn warn" onclick="executeModAction('timeout', 60)">⏳ Timeout 1 min</button>
     <button class="mod-btn warn" onclick="executeModAction('timeout', 600)">⏳ Timeout 10 min</button>
     <button class="mod-btn ban" onclick="executeModAction('ban')">🔨 Banear del canal</button>
+  </div>
+    <!-- MODAL EDITOR RÁPIDO DE TÍTULO Y CATEGORÍA -->
+  <div class="stream-edit-modal" id="streamEditModal" onclick="if(event.target===this) closeStreamEditModal()">
+    <div class="stream-edit-card">
+      <h3>
+        <span>✏️ Editar Directo</span>
+        <span style="cursor:pointer;color:#a1a1b0;font-size:16px;" onclick="closeStreamEditModal()">✕</span>
+      </h3>
+
+      <div>
+        <label class="stream-field-label">Título del directo</label>
+        <div class="input-wrapper">
+          <input type="text" id="editStreamTitleInput" placeholder="Ej. Jugando rankeds con seguidores..." maxlength="140" />
+        </div>
+      </div>
+
+      <div class="game-search-box">
+        <label class="stream-field-label">Categoría / Juego (Twitch)</label>
+        <div class="input-wrapper">
+          <input type="text" id="editStreamGameInput" placeholder="Buscar juego (ej. THE FINALS, Just Chatting)..." autocomplete="off" oninput="searchStreamGames(this.value)" />
+        </div>
+        <div class="game-suggestions" id="gameSuggestions"></div>
+      </div>
+
+      <div class="stream-targets-row">
+        <label><input type="checkbox" id="chkUpdateTw" checked /> Aplicar en Twitch</label>
+        <label><input type="checkbox" id="chkUpdateYt" checked /> Aplicar en YouTube</label>
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
+        <button type="button" class="btn-ghost" onclick="closeStreamEditModal()">Cancelar</button>
+        <button type="button" id="btnSaveStreamInfo" onclick="saveStreamInfo()">Guardar cambios</button>
+      </div>
+    </div>
   </div>
   <script>
     const DEFAULT_TWITCH_CHANNEL = 'zraptorleo';
@@ -1907,6 +2032,123 @@
         </div>
       `;
     }
+        // ================= CRONÓMETRO DE DIRECTO Y EDITOR DE STREAM =================
+    let liveStartedAtMs = null;
+    let streamClockInterval = null;
+    let selectedGameId = null;
+    let gameSearchTimer = null;
+
+    function formatElapsed(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    async function refreshStreamStatus() {
+      try {
+        const res = await fetch('/api/stream/status');
+        const data = await res.json();
+        const pill = document.getElementById('streamTimerPill');
+        const txt = document.getElementById('streamTimerText');
+        const titleInput = document.getElementById('editStreamTitleInput');
+        const gameInput = document.getElementById('editStreamGameInput');
+
+        if (titleInput && !titleInput.value && data.title) titleInput.value = data.title;
+        if (gameInput && !gameInput.value && data.gameName) gameInput.value = data.gameName;
+
+        if (data.isLive && data.startedAt) {
+          liveStartedAtMs = new Date(data.startedAt).getTime();
+          if (pill) pill.classList.add('is-live');
+          if (txt) txt.textContent = formatElapsed(Date.now() - liveStartedAtMs);
+        } else {
+          liveStartedAtMs = null;
+          if (pill) pill.classList.remove('is-live');
+          if (txt) txt.textContent = 'Offline';
+        }
+      } catch (e) {}
+    }
+
+    function startStreamStatusTracker() {
+      refreshStreamStatus();
+      setInterval(refreshStreamStatus, 45000);
+      clearInterval(streamClockInterval);
+      streamClockInterval = setInterval(() => {
+        if (liveStartedAtMs) {
+          const txt = document.getElementById('streamTimerText');
+          if (txt) txt.textContent = formatElapsed(Date.now() - liveStartedAtMs);
+        }
+      }, 1000);
+    }
+
+    function openStreamEditModal() {
+      selectedGameId = null;
+      refreshStreamStatus();
+      document.getElementById('streamEditModal').classList.add('open');
+    }
+
+    function closeStreamEditModal() {
+      document.getElementById('streamEditModal').classList.remove('open');
+      document.getElementById('gameSuggestions').classList.remove('open');
+    }
+
+    function searchStreamGames(q) {
+      selectedGameId = null;
+      clearTimeout(gameSearchTimer);
+      gameSearchTimer = setTimeout(async () => {
+        const box = document.getElementById('gameSuggestions');
+        if (!q.trim()) { box.classList.remove('open'); return; }
+        try {
+          const res = await fetch(`/api/stream/games?q=${encodeURIComponent(q.trim())}`);
+          const data = await res.json();
+          if (!data.games || data.games.length === 0) { box.classList.remove('open'); return; }
+          box.innerHTML = data.games.map(g => `
+            <div class="game-sug-item" onclick="selectStreamGame('${g.id}', '${escapeHtml(g.name).replace(/'/g, "\\'")}')">
+              <img src="${g.boxArt}" width="24" height="32" style="border-radius:4px;object-fit:cover;" alt="" />
+              <span>${escapeHtml(g.name)}</span>
+            </div>
+          `).join('');
+          box.classList.add('open');
+        } catch (e) {}
+      }, 250);
+    }
+
+    function selectStreamGame(id, name) {
+      selectedGameId = id;
+      document.getElementById('editStreamGameInput').value = name;
+      document.getElementById('gameSuggestions').classList.remove('open');
+    }
+
+    async function saveStreamInfo() {
+      const title = document.getElementById('editStreamTitleInput').value.trim();
+      const updateTwitch = document.getElementById('chkUpdateTw').checked;
+      const updateYouTube = document.getElementById('chkUpdateYt').checked;
+      const btn = document.getElementById('btnSaveStreamInfo');
+
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+      try {
+        const res = await fetch('/api/stream/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, gameId: selectedGameId, updateTwitch, updateYouTube })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          addActivity('twitch', 'Error al editar stream', data.error || 'No se pudo actualizar');
+        } else {
+          const where = (data.updated || []).join(' y ') || 'Stream';
+          addActivity('twitch', 'Directo actualizado', `Cambios aplicados en ${where}`);
+          closeStreamEditModal();
+        }
+      } catch (e) {
+        addActivity('twitch', 'Error de red', 'No se pudo guardar los cambios');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Guardar cambios';
+      }
+    }
 
     window.addEventListener('DOMContentLoaded', async () => {
       const errParam = new URLSearchParams(window.location.search).get('auth_error');
@@ -1957,6 +2199,7 @@
           connectTwitch();
         }
         connectBackend();
+                startStreamStatusTracker();
       } catch (e) {
         document.getElementById('loginScreen').style.display = 'flex';
       }
