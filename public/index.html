@@ -449,6 +449,26 @@
       visibility: visible;
       transform: translateY(0);
     }
+    @media (max-width: 767px) {
+      header { padding: 8px 10px; gap: 7px; }
+      header > .control-group:first-child {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 7px;
+      }
+      header > .control-group:first-child > div {
+        width: 100%;
+      }
+      header button, header a.btn-link {
+        padding: 7px 10px;
+        font-size: 12px;
+      }
+      header input { padding: 6px 8px; font-size: 13px; }
+      .btn-test-mobile { width: auto; padding: 7px 11px; font-size: 12px; }
+      .chat-input-bar { padding: 6px 8px; gap: 4px; }
+      .target-btn { padding: 6px 6px; font-size: 10.5px; }
+      #chatInput { padding: 7px 8px; font-size: 13px; }
+    }
 
   </style>
 </head>
@@ -477,17 +497,17 @@
 
   <header>
     <div class="control-group" style="gap: 10px;">
-      <!-- Mitad Twitch -->
+      <!-- Fila 1 en móvil / Mitad izquierda en PC: Twitch -->
       <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:0;">
         <button id="btnConnectTW" class="has-tip" data-tip="Conecta o cambia la lectura del chat al canal escrito a la derecha" onclick="connectTwitch()">Activar Twitch</button>
         <div class="input-wrapper">
           <span class="input-prefix">twitch.tv/</span>
           <input type="text" id="channelInput" placeholder="canal" />
         </div>
-        <a href="/auth/twitch" id="linkTwitchBtn" class="btn-link btn-ghost" style="display:none;padding:8px 10px;font-size:12px;" title="Vincular Twitch">+ TW</a>
+        <a href="/auth/twitch" id="linkTwitchBtn" class="btn-link btn-ghost" style="display:none;padding:7px 9px;font-size:11.5px;" title="Vincular Twitch">+ TW</a>
       </div>
 
-      <!-- Mitad YouTube -->
+      <!-- Fila 2 en móvil / Mitad derecha en PC: YouTube -->
       <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:0;">
         <a href="/auth/google" id="linkYtBtn" class="btn-link btn-yt" style="display:none;">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
@@ -504,12 +524,15 @@
       </div>
     </div>
 
+    <!-- Fila 3 en móvil / Derecha en PC: Raid + Probar compacto + Salir -->
     <div class="control-group right" style="flex:0.65;">
       <div class="raid-row">
         <button class="btn-ghost btn-raid-toggle" onclick="toggleRaidBar()" id="btnToggleRaid">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
           Raid
         </button>
+
+        <button class="btn-ghost btn-test-mobile" onclick="simulateEvents()">Probar</button>
 
         <div class="raid-drawer" id="raidControls">
           <div class="input-wrapper">
@@ -520,10 +543,8 @@
           <button class="btn-danger" onclick="cancelRaid()" id="btnCancelRaid" style="display:none;">Cancelar</button>
         </div>
 
-        <button class="btn-ghost" onclick="logoutSession()" style="margin-left:auto;padding:8px 12px;font-size:12px;color:#fca5a5;">Salir</button>
+        <button class="btn-ghost" onclick="logoutSession()" style="margin-left:auto;padding:7px 11px;font-size:12px;color:#fca5a5;">Salir</button>
       </div>
-
-      <button class="btn-ghost btn-test-mobile" onclick="simulateEvents()">Probar alertas y chat</button>
     </div>
   </header>
 
