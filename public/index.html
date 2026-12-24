@@ -682,6 +682,39 @@
     }
     .empty-state-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
     .empty-state-sub { font-size: 11.5px; max-width: 240px; line-height: 1.4; }
+    .raid-input-box { position: relative; flex: 1; min-width: 0; }
+    .raid-suggestions {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      min-width: 240px;
+      background: #14141d;
+      border: 1px solid rgba(168, 85, 247, 0.65);
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.92);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 9999;
+    }
+    .raid-suggestions.open { display: flex; }
+    .raid-sug-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      transition: background 0.12s;
+    }
+    .raid-sug-item:last-child { border-bottom: none; }
+    .raid-sug-item:hover { background: rgba(145, 70, 255, 0.25); }
+    .raid-sug-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+    .raid-sug-info { flex: 1; min-width: 0; text-align: left; }
+    .raid-sug-name { font-size: 12.5px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 5px; }
+    .raid-sug-game { font-size: 11px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .live-pill { font-size: 9.5px; font-weight: 800; background: #dc2626; color: #fff; padding: 1px 5px; border-radius: 4px; }
 
   </style>
 </head>
@@ -775,8 +808,11 @@
         </button>
 
         <div class="raid-drawer" id="raidControls">
-          <div class="input-wrapper">
-            <input type="text" id="raidTargetInput" placeholder="Canal destino (ej. rubius)" />
+          <div class="raid-input-box">
+            <div class="input-wrapper">
+              <input type="text" id="raidTargetInput" placeholder="Buscar canal para raid..." autocomplete="off" onfocus="searchRaidChannels(this.value)" oninput="searchRaidChannels(this.value)" />
+            </div>
+            <div class="raid-suggestions" id="raidSuggestions"></div>
           </div>
           <button onclick="startRaid()" id="btnSendRaid">Enviar</button>
           <button class="btn-success" onclick="raidNow()" id="btnRaidNow" style="display:none;">Hacer Raid Ahora</button>
@@ -1018,6 +1054,46 @@
       btnCancel.style.display = 'none';
       currentRaidTarget = '';
     }
+    let raidSearchTimer = null;
+    function searchRaidChannels(query) {
+      clearTimeout(raidSearchTimer);
+      raidSearchTimer = setTimeout(async () => {
+        const box = document.getElementById('raidSuggestions');
+        if (!box) return;
+        try {
+          const res = await fetch(`/api/raid/search?q=${encodeURIComponent(query.trim())}`);
+          const data = await res.json();
+          if (!data.channels || data.channels.length === 0) {
+            box.classList.remove('open');
+            return;
+          }
+          box.innerHTML = data.channels.map(ch => `
+            <div class="raid-sug-item" onclick="selectRaidTarget('${escapeHtml(ch.login)}')">
+              <img class="raid-sug-avatar" src="${ch.avatar}" alt="" />
+              <div class="raid-sug-info">
+                <div class="raid-sug-name">
+                  <span>${escapeHtml(ch.displayName)}</span>
+                  ${ch.isLive ? '<span class="live-pill">LIVE</span>' : ''}
+                </div>
+                <div class="raid-sug-game">${escapeHtml(ch.game || ch.login)}</div>
+              </div>
+            </div>
+          `).join('');
+          box.classList.add('open');
+        } catch (e) {}
+      }, 250);
+    }
+
+    function selectRaidTarget(login) {
+      document.getElementById('raidTargetInput').value = login;
+      document.getElementById('raidSuggestions').classList.remove('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.raid-input-box')) {
+        document.getElementById('raidSuggestions')?.classList.remove('open');
+      }
+    });
 
     async function startRaid() {
       const input = document.getElementById('raidTargetInput');
