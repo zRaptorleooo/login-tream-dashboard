@@ -715,6 +715,23 @@
     .raid-sug-name { font-size: 12.5px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 5px; }
     .raid-sug-game { font-size: 11px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .live-pill { font-size: 9.5px; font-weight: 800; background: #dc2626; color: #fff; padding: 1px 5px; border-radius: 4px; }
+    /* Colores oficiales distintivos en botones de plataforma */
+    .btn-tw {
+      background: linear-gradient(135deg, #9146FF 0%, #6d28d9 100%) !important;
+      color: #ffffff !important;
+      border-color: rgba(192, 132, 252, 0.45) !important;
+      box-shadow: 0 3px 12px rgba(145, 70, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+    }
+    .btn-yt {
+      background: linear-gradient(135deg, #FF0033 0%, #c8102e 100%) !important;
+      color: #ffffff !important;
+      border-color: rgba(255, 102, 128, 0.45) !important;
+      box-shadow: 0 3px 12px rgba(255, 0, 51, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+    }
+    .btn-yt.connected {
+      background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%) !important;
+      box-shadow: 0 0 16px rgba(255, 0, 51, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+    }
 
   </style>
 </head>
@@ -774,8 +791,14 @@
     <div class="control-group" id="platformsGroup" style="gap: 10px; flex-wrap: wrap;">
       <!-- Fila 2 en móvil / Mitad izquierda en PC: Twitch -->
       <div class="plat-row-item" style="display:flex;align-items:center;gap:6px;flex:1 1 280px;min-width:0;">
-        <a href="/auth/twitch" id="linkTwitchBtn" class="btn-link plat-action-btn" style="display:none;">Vincular Twitch</a>
-        <button id="btnConnectTW" class="has-tip plat-action-btn" data-tip="Conecta o cambia la lectura del chat al canal escrito a la derecha" onclick="connectTwitch()" style="display:none;">Activar Twitch</button>
+        <a href="/auth/twitch" id="linkTwitchBtn" class="btn-link btn-tw plat-action-btn" style="display:none;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>
+          <span>Vincular Twitch</span>
+        </a>
+        <button id="btnConnectTW" class="btn-tw has-tip plat-action-btn" data-tip="Conecta o cambia la lectura del chat al canal escrito a la derecha" onclick="connectTwitch()" style="display:none;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>
+          <span id="twBtnLabel">Activar Twitch</span>
+        </button>
         <div class="input-wrapper">
           <span class="input-prefix">twitch.tv/</span>
           <input type="text" id="channelInput" placeholder="canal" />
@@ -1522,8 +1545,8 @@
         ws.send('NICK justinfan' + Math.floor(Math.random() * 99999));
         ws.send(`JOIN #${channel}`);
         document.getElementById('twitchStatus').classList.add('online');
-        const btnTw = document.getElementById('btnConnectTW');
-        if (btnTw) btnTw.textContent = 'Twitch Activo';
+        const twLabel = document.getElementById('twBtnLabel');
+        if (twLabel) twLabel.textContent = 'Twitch Activo';
         addActivity('twitch', 'Twitch Conectado', `Leyendo chat de #${channel}`);
       };
 
@@ -1567,8 +1590,8 @@
 
       ws.onclose = () => {
         document.getElementById('twitchStatus').classList.remove('online');
-        const btnTw = document.getElementById('btnConnectTW');
-        if (btnTw) btnTw.textContent = 'Activar Twitch';
+        const twLabel = document.getElementById('twBtnLabel');
+        if (twLabel) twLabel.textContent = 'Activar Twitch';
         reconnectTimer = setTimeout(connectTwitch, 4000);
       };
     }
