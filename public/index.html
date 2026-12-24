@@ -1025,14 +1025,15 @@
       display: inline-block;
       animation: floatArrow 1.6s ease-in-out infinite;
     }
-    .landing-showcase, .feature-mini-card, .landing-bottom-cta {
+    .login-card, .landing-showcase, .feature-mini-card, .landing-bottom-cta {
       opacity: 0;
       transform: translateY(24px);
-      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
                   border-color 0.25s ease,
                   box-shadow 0.25s ease;
     }
+    .login-card.is-visible,
     .landing-showcase.is-visible,
     .feature-mini-card.is-visible,
     .landing-bottom-cta.is-visible {
@@ -2580,7 +2581,7 @@
 
     (function initLandingReveal() {
       const loginContainer = document.getElementById('loginScreen');
-      const elements = document.querySelectorAll('.landing-showcase, .feature-mini-card, .landing-bottom-cta');
+      const elements = document.querySelectorAll('.login-card, .landing-showcase, .feature-mini-card, .landing-bottom-cta');
       if (!loginContainer || !elements.length) return;
 
       if ('IntersectionObserver' in window) {
@@ -2588,10 +2589,11 @@
           entries.forEach(entry => {
             if (entry.isIntersecting) {
               entry.target.classList.add('is-visible');
-              observer.unobserve(entry.target);
+            } else {
+              entry.target.classList.remove('is-visible');
             }
           });
-        }, { root: loginContainer, threshold: 0.12 });
+        }, { root: loginContainer, threshold: 0.1 });
 
         elements.forEach(el => observer.observe(el));
       } else {
