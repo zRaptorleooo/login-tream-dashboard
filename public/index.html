@@ -1369,6 +1369,7 @@
       chatList.appendChild(div);
       if (chatList.children.length > 120) chatList.removeChild(chatList.firstChild);
       if (autoScroll) chatList.scrollTop = chatList.scrollHeight;
+      speakChatMessage(user, text);
     }
 
     const GLOBAL_TWITCH_EMOTES = {
@@ -1469,6 +1470,7 @@
       const input = document.getElementById('chatInput');
       const text = input.value.trim();
       if (!text) return;
+      speakChatMessage('Tú', text);
 
       const sendTw = document.getElementById('toggleSendTw').classList.contains('active-tw');
       const sendYt = document.getElementById('toggleSendYt').classList.contains('active-yt');
