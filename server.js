@@ -35,6 +35,7 @@ const YT_BASE_URL = ['https:/', 'googleapis.com', 'youtube', 'v3'].join('/');
 const YT_SCOPE = ['https:/', 'googleapis.com', 'auth', 'youtube.force-ssl'].join('/');
 const EMOTE_CDN = ['https:/', 'static-cdn.jtvnw.net', 'emoticons', 'v2'].join('/');
 
+
 function getBaseUrl(req) {
   if (process.env.BASE_URL) return process.env.BASE_URL.replace(/\/$/, '');
   return `${req.protocol}://${req.get('host')}`;
