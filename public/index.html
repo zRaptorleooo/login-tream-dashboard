@@ -1268,9 +1268,9 @@
       <div class="landing-bottom-cta">
         <h3>¿Listo para tu próximo directo?</h3>
         <p>Conecta tu cuenta de Twitch o YouTube en segundos y empieza a usarlo gratis.</p>
-      <a href="#loginTopAnchor" onclick="scrollToLandingSection('loginTopAnchor'); return false;" class="scroll-hint-btn">
-        ↑ Subir para iniciar sesión
-      </a>
+        <a href="#loginTopAnchor" onclick="scrollToLandingSection('loginTopAnchor'); return false;" class="scroll-hint-btn">
+          <span class="scroll-arrow-bounce">↑</span> Subir para iniciar sesión
+        </a>
       </div>
     </div>
   </div>
@@ -2558,11 +2558,24 @@
       const target = document.getElementById(targetId);
       if (!container || !target) return;
 
-      const targetTop = target.offsetTop - 24;
-      container.scrollTo({
-        top: Math.max(0, targetTop),
-        behavior: 'smooth'
-      });
+      const startY = container.scrollTop;
+      const endY = targetId === 'loginTopAnchor' ? 0 : Math.max(0, target.offsetTop - 24);
+      const distance = endY - startY;
+      const duration = 650;
+      let startTime = null;
+
+      function step(currentTime) {
+        if (!startTime) startTime = currentTime;
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const ease = progress < 0.5
+          ? 4 * progress * progress * progress
+          : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+        container.scrollTop = startY + distance * ease;
+        if (progress < 1) requestAnimationFrame(step);
+      }
+
+      requestAnimationFrame(step);
     }
 
     (function initLandingReveal() {
