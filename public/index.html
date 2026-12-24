@@ -772,6 +772,9 @@
     .activity-card.filtered-out {
       display: none !important;
     }
+    .panel-header { position: relative; z-index: 50; overflow: visible !important; }
+    .header-left-cluster { overflow: visible !important; }
+    .has-tip::after { z-index: 99999 !important; }
 
   </style>
 </head>
@@ -964,15 +967,16 @@
 
     <div class="resizer" id="resizer" title="Arrastra para ajustar el ancho"></div>
 
-    <section class="panel activity-panel" id="activityPanel">
+    <section class="panel activity-panel">
       <div class="panel-header">
         <div class="header-left-cluster">
           <span class="section-badge activity">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           </span>
           <span class="section-title">Feed de Actividades</span>
+          <button class="btn-ghost icon-tool-btn active-tool has-tip" id="btnToggleAlertSound" data-tip="Sonido suave cuando llega una alerta" onclick="toggleAlertSound()">🔔</button>
+          <button class="btn-ghost icon-tool-btn has-tip" data-tip="Limpiar historial de actividades" onclick="clearActivityFeed()">🧹</button>
         </div>
-
         <div class="multi-platform-pill">
           <span class="plat-tag tw">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="#9146FF"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>
@@ -985,6 +989,13 @@
           </span>
         </div>
       </div>
+
+      <div class="activity-filters" id="activityFilters">
+        <button type="button" class="filter-chip active" onclick="setActivityFilter('all', this)">Todo</button>
+        <button type="button" class="filter-chip" onclick="setActivityFilter('money', this)">💰 Bits / Super</button>
+        <button type="button" class="filter-chip" onclick="setActivityFilter('social', this)">⭐ Subs / Follows</button>
+      </div>
+
       <div id="activityList" class="feed-list activity-list"></div>
     </section>
   </main>
