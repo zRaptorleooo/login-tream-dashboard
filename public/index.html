@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Stream Deck Pro - Twitch & YouTube</title>
+    <link id="appFavicon" rel="icon" type="image/svg+xml" href="" />
   <style>
     :root {
       --bg-base: #070709;
@@ -1596,6 +1597,9 @@
       await fetch('/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
       location.href = '/';
     }
+      const svgNs = ['http:/', 'www.w3.org', '2000', 'svg'].join('/');
+      const iconSvg = `<svg xmlns="${svgNs}" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#9146FF"/><stop offset="100%" stop-color="#FF0033"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#111118" stroke="url(#g)" stroke-width="4"/><path d="M35 10L16 35h15l-2 19 19-25H33l2-19z" fill="none" stroke="#e9d5ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      document.getElementById('appFavicon').href = 'data:image/svg+xml,' + encodeURIComponent(iconSvg);
 
     window.addEventListener('DOMContentLoaded', async () => {
       const errParam = new URLSearchParams(window.location.search).get('auth_error');
