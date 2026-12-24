@@ -499,12 +499,12 @@
     <div class="control-group" style="gap: 10px;">
       <!-- Fila 1 en móvil / Mitad izquierda en PC: Twitch -->
       <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:0;">
-        <button id="btnConnectTW" class="has-tip" data-tip="Conecta o cambia la lectura del chat al canal escrito a la derecha" onclick="connectTwitch()">Activar Twitch</button>
+        <a href="/auth/twitch" id="linkTwitchBtn" class="btn-link" style="display:none;">Vincular Twitch</a>
+        <button id="btnConnectTW" class="has-tip" data-tip="Conecta o cambia la lectura del chat al canal escrito a la derecha" onclick="connectTwitch()" style="display:none;">Activar Twitch</button>
         <div class="input-wrapper">
           <span class="input-prefix">twitch.tv/</span>
           <input type="text" id="channelInput" placeholder="canal" />
         </div>
-        <a href="/auth/twitch" id="linkTwitchBtn" class="btn-link btn-ghost" style="display:none;padding:7px 9px;font-size:11.5px;" title="Vincular Twitch">+ TW</a>
       </div>
 
       <!-- Fila 2 en móvil / Mitad derecha en PC: YouTube -->
@@ -1359,11 +1359,17 @@
         document.getElementById('loginScreen').style.display = 'none';
 
         const linkTw = document.getElementById('linkTwitchBtn');
+        const btnTw = document.getElementById('btnConnectTW');
         const linkYt = document.getElementById('linkYtBtn');
         const btnYt = document.getElementById('btnConnectYT');
         const ytInput = document.getElementById('ytChannelDisplay');
 
-        if (!me.twitch && linkTw) linkTw.style.display = 'inline-flex';
+        if (me.twitch) {
+          if (btnTw) btnTw.style.display = 'inline-flex';
+        } else {
+          if (linkTw) linkTw.style.display = 'inline-flex';
+        }
+
         if (me.youtube) {
           if (btnYt) btnYt.style.display = 'inline-flex';
           if (ytInput) ytInput.value = me.youtube.title || 'Conectado';
@@ -1386,6 +1392,7 @@
         document.getElementById('loginScreen').style.display = 'flex';
       }
     });
+
 
   </script>
 </body>
