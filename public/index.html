@@ -3,58 +3,69 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stream Deck Pro - Multistream Dashboard</title>
+  <title>Stream Deck Pro - Twitch & YouTube</title>
   <style>
     :root {
-      --bg-dark: #09090b;
-      --panel-bg: #121217;
-      --border-glow: rgba(168, 85, 247, 0.35);
-      --accent-purple: #a855f7;
-      --twitch: #9146FF;
+      --bg-base: #09090d;
+      --bg-panel: #111118;
+      --bg-card: #181822;
+      --border-subtle: rgba(168, 85, 247, 0.25);
+      --border-glow: rgba(168, 85, 247, 0.55);
+      --purple: #9146FF;
+      --purple-light: #a855f7;
       --youtube: #FF0000;
       --kick: #53FC18;
-      --tiktok: #00f2fe;
       --text-main: #f4f4f5;
-      --text-muted: #a1a1aa;
+      --text-dim: #a1a1aa;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body {
-      background: radial-gradient(circle at top, #1b112c 0%, var(--bg-dark) 70%);
+      background: radial-gradient(circle at top center, #1e1035 0%, var(--bg-base) 65%);
       color: var(--text-main);
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
     }
 
-    /* ================= PANTALLA DE LOGIN ================= */
+    /* ================= 1. PANTALLA DE LOGIN ================= */
     #login-screen {
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 100vh;
+      height: 100%;
       padding: 20px;
     }
     .login-card {
-      background: rgba(18, 18, 23, 0.92);
+      background: rgba(17, 17, 24, 0.94);
       border: 1px solid var(--border-glow);
-      box-shadow: 0 0 35px rgba(168, 85, 247, 0.2);
+      box-shadow: 0 0 40px rgba(145, 70, 255, 0.22);
       border-radius: 18px;
       padding: 36px 28px;
       width: 100%;
-      max-width: 410px;
+      max-width: 400px;
       text-align: center;
       backdrop-filter: blur(12px);
-      animation: fadeIn 0.4s ease;
+      animation: fadeUp 0.35s ease;
     }
     .login-card h1 {
-      font-size: 1.65rem;
+      font-size: 1.7rem;
       background: linear-gradient(90deg, #c084fc, #f472b6);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin-bottom: 8px;
     }
-    .login-card p { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 24px; }
-
+    .login-card p { color: var(--text-dim); font-size: 0.9rem; margin-bottom: 24px; line-height: 1.4; }
+    .auth-error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      font-size: 0.82rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      display: none;
+    }
     .auth-btn {
       display: flex;
       align-items: center;
@@ -65,195 +76,431 @@
       margin-bottom: 12px;
       border-radius: 10px;
       border: none;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
       transition: transform 0.15s, filter 0.15s;
     }
     .auth-btn:hover:not(.disabled) { transform: translateY(-2px); filter: brightness(1.1); }
-    .btn-twitch { background: var(--twitch); color: #fff; }
-    .btn-youtube { background: var(--youtube); color: #fff; }
-    .btn-kick { background: rgba(83, 252, 24, 0.12); color: var(--kick); border: 1px solid rgba(83, 252, 24, 0.3); }
-    .btn-tiktok { background: rgba(255, 255, 255, 0.06); color: #e4e4e7; border: 1px solid rgba(255, 255, 255, 0.15); }
+    .btn-twitch { background: var(--purple); color: #fff; box-shadow: 0 4px 15px rgba(145, 70, 255, 0.35); }
+    .btn-youtube { background: var(--youtube); color: #fff; box-shadow: 0 4px 15px rgba(255, 0, 0, 0.3); }
+    .btn-kick { background: rgba(83, 252, 24, 0.1); color: var(--kick); border: 1px solid rgba(83, 252, 24, 0.25); }
+    .btn-tiktok { background: rgba(255, 255, 255, 0.05); color: #e4e4e7; border: 1px solid rgba(255, 255, 255, 0.12); }
     .auth-btn.disabled { opacity: 0.55; cursor: not-allowed; justify-content: space-between; }
-    .badge-soon {
-      font-size: 0.72rem;
-      background: rgba(255, 255, 255, 0.12);
-      padding: 2px 8px;
-      border-radius: 99px;
-      color: var(--text-muted);
-    }
+    .badge-soon { font-size: 0.72rem; background: rgba(255, 255, 255, 0.1); padding: 2px 8px; border-radius: 99px; color: var(--text-dim); }
 
-    /* ================= DASHBOARD PRINCIPAL ================= */
-    #dashboard-screen { display: none; flex-direction: column; height: 100vh; }
+    /* ================= 2. DASHBOARD STREAM DECK PRO ================= */
+    #dashboard-screen { display: none; flex-direction: column; height: 100%; }
 
-    header {
+    /* Barra superior */
+    .topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 18px;
-      background: rgba(18, 18, 23, 0.95);
-      border-bottom: 1px solid var(--border-glow);
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(17, 17, 24, 0.96);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 20;
     }
-    .brand { font-weight: 700; font-size: 1.05rem; color: #d8b4fe; }
-    .accounts-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .pill {
+    .topbar-left, .topbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .account-chip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 11px;
-      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 5px 10px;
+      border-radius: 8px;
       font-size: 0.82rem;
       font-weight: 600;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
       color: #fff;
       text-decoration: none;
-      cursor: pointer;
     }
-    .pill.tw-connected { border-color: var(--twitch); background: rgba(145, 70, 255, 0.18); }
-    .pill.yt-connected { border-color: var(--youtube); background: rgba(255, 0, 0, 0.18); }
-    .pill img { width: 18px; height: 18px; border-radius: 50%; }
+    .account-chip.tw { border-color: rgba(145, 70, 255, 0.6); background: rgba(145, 70, 255, 0.15); }
+    .account-chip.yt { border-color: rgba(255, 0, 0, 0.55); background: rgba(255, 0, 0, 0.14); }
+    .account-chip img { width: 18px; height: 18px; border-radius: 50%; }
 
-    .main-grid {
-      display: grid;
-      grid-template-columns: 340px 1fr;
-      flex: 1;
-      overflow: hidden;
-    }
-    @media (max-width: 768px) {
-      .main-grid { grid-template-columns: 1fr; grid-template-rows: 38% 62%; }
-    }
-
-    .panel {
-      display: flex;
-      flex-direction: column;
-      border-right: 1px solid var(--border-glow);
-      overflow: hidden;
-      background: rgba(18, 18, 23, 0.75);
-    }
-    .panel-title {
-      padding: 10px 14px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #c084fc;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-      display: flex;
-      justify-content: space-between;
+    .top-btn {
+      display: inline-flex;
       align-items: center;
-    }
-
-    .quick-controls {
-      padding: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .row { display: flex; gap: 6px; }
-    input[type="text"] {
-      flex: 1;
-      background: #09090b;
-      border: 1px solid rgba(168, 85, 247, 0.4);
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--bg-card);
       color: #fff;
-      padding: 7px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .top-btn:hover { border-color: var(--purple-light); }
+    .top-btn.yt-btn { background: rgba(255, 0, 0, 0.18); border-color: rgba(255, 0, 0, 0.5); }
+    .top-btn.yt-btn.active { background: #dc2626; }
+    .top-btn.raid-toggle { background: rgba(145, 70, 255, 0.18); border-color: rgba(145, 70, 255, 0.55); }
+    .top-btn.logout-btn { color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); }
+
+    /* Cajón de Raid desplegable */
+    #raid-drawer {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #14141d;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    #raid-drawer input {
+      flex: 1;
+      min-width: 160px;
+      background: #09090d;
+      border: 1px solid var(--border-glow);
+      color: #fff;
+      padding: 7px 11px;
       border-radius: 8px;
       font-size: 0.85rem;
       outline: none;
     }
-    .btn-sm {
-      padding: 7px 11px;
-      border: none;
-      border-radius: 8px;
-      font-size: 0.8rem;
+    .btn-purple { background: var(--purple); border: none; color: #fff; padding: 7px 12px; border-radius: 8px; font-weight: 600; font-size: 0.82rem; cursor: pointer; }
+    .btn-amber { background: #d97706; border: none; color: #fff; padding: 7px 12px; border-radius: 8px; font-weight: 600; font-size: 0.82rem; cursor: pointer; }
+    .btn-red { background: #dc2626; border: none; color: #fff; padding: 7px 12px; border-radius: 8px; font-weight: 600; font-size: 0.82rem; cursor: pointer; }
+
+    /* Contenedor Split Redimensionable */
+    .split-container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+    .pane {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: rgba(17, 17, 24, 0.72);
+    }
+    #chat-pane { width: 62%; min-width: 240px; }
+    #activity-pane { flex: 1; min-width: 220px; }
+
+    .resizer {
+      width: 6px;
+      background: rgba(168, 85, 247, 0.18);
+      cursor: col-resize;
+      transition: background 0.2s, box-shadow 0.2s;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+    .resizer:hover, .resizer.dragging {
+      background: var(--purple-light);
+      box-shadow: 0 0 12px var(--purple-light);
+    }
+
+    @media (max-width: 768px) {
+      .split-container { flex-direction: column; }
+      #chat-pane { width: 100% !important; height: 56%; min-height: 180px; }
+      #activity-pane { width: 100% !important; flex: 1; min-height: 150px; }
+      .resizer { width: 100%; height: 7px; cursor: row-resize; }
+    }
+
+    /* Encabezado de cada panel */
+    .pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(24, 24, 34, 0.9);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .pane-header-left { display: flex; align-items: center; gap: 8px; }
+    .status-pills { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-dim);
+    }
+    .status-badge.on-tw { background: rgba(145, 70, 255, 0.2); color: #d8b4fe; border: 1px solid rgba(145, 70, 255, 0.4); }
+    .status-badge.on-yt { background: rgba(255, 0, 0, 0.2); color: #fca5a5; border: 1px solid rgba(255, 0, 0, 0.4); }
+
+    .mini-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e4e4e7;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
-      color: #fff;
-      background: var(--accent-purple);
     }
-    .btn-sm.danger { background: #dc2626; }
-    .btn-sm.yt { background: var(--youtube); }
+    .mini-btn:hover { border-color: var(--purple-light); color: #fff; }
+    .mini-btn.filter-active-tw { background: rgba(145, 70, 255, 0.28); border-color: var(--purple); color: #fff; }
+    .mini-btn.filter-active-yt { background: rgba(255, 0, 0, 0.28); border-color: var(--youtube); color: #fff; }
 
-    #activity-feed, #chat-messages {
+    /* Lista de mensajes de chat */
+    .chat-body {
       flex: 1;
       overflow-y: auto;
-      padding: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+    .chat-msg {
+      font-size: 0.9rem;
+      line-height: 1.42;
+      padding: 4px 7px;
+      border-radius: 6px;
+      word-break: break-word;
+      animation: fadeUp 0.2s ease;
+    }
+    .chat-msg:hover { background: rgba(255, 255, 255, 0.04); }
+    .plat-icon {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .plat-tw { background: var(--purple); color: #fff; }
+    .plat-yt { background: var(--youtube); color: #fff; }
+    .badge-img { height: 16px; width: 16px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+    .yt-role-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .emote-img { height: 26px; vertical-align: middle; margin: 0 2px; }
+    .chat-author { font-weight: 700; cursor: pointer; margin-right: 5px; }
+    .chat-author:hover { text-decoration: underline; }
+
+    #scroll-bottom-btn {
+      display: none;
+      position: sticky;
+      bottom: 6px;
+      align-self: center;
+      background: var(--purple);
+      color: #fff;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      z-index: 5;
+    }
+
+    /* ================= SELECTOR DE EMOTES (ESTILO CAPTURA) ================= */
+    #emote-picker {
+      display: none;
+      flex-direction: column;
+      height: 255px;
+      background: #14141d;
+      border-top: 1px solid var(--border-glow);
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.5);
+    }
+    .emote-main { display: flex; flex: 1; overflow: hidden; }
+    .emote-sidebar {
+      width: 44px;
+      background: #0d0d13;
+      border-right: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 0;
+      gap: 4px;
+    }
+    .emote-tab {
+      width: 34px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .emote-tab:hover, .emote-tab.active { background: rgba(168, 85, 247, 0.25); color: #fff; }
+    .emote-content { flex: 1; display: flex; flex-direction: column; padding: 8px; overflow: hidden; }
+    #emote-search {
+      background: #09090d;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      margin-bottom: 6px;
+      outline: none;
+    }
+    .emote-section-label { font-size: 0.72rem; font-weight: 700; color: #c084fc; margin-bottom: 6px; text-transform: uppercase; }
+    .emote-grid {
+      flex: 1;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+      gap: 6px;
+      align-content: start;
+    }
+    .emote-item {
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      cursor: pointer;
+      padding: 3px;
+    }
+    .emote-item:hover { background: rgba(255, 255, 255, 0.1); }
+    .emote-item img { max-width: 30px; max-height: 30px; }
+    .emote-footer {
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      background: #0d0d13;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Barra inferior de envío de chat */
+    .chat-composer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      background: #12121a;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .target-pill {
+      padding: 6px 9px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-dim);
+      cursor: pointer;
+      user-select: none;
+    }
+    .target-pill.active-tw { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .target-pill.active-yt { background: var(--youtube); color: #fff; border-color: var(--youtube); }
+    #chat-input {
+      flex: 1;
+      background: #09090d;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      color: #fff;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    #chat-input:focus { border-color: var(--purple-light); }
+    .icon-btn {
+      background: transparent;
+      border: none;
+      font-size: 1.15rem;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.08); }
+
+    /* ================= FEED DE ACTIVIDADES (ALERTAS) ================= */
+    .activity-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
-    .activity-item {
-      background: rgba(255, 255, 255, 0.04);
-      border-left: 3px solid var(--accent-purple);
-      padding: 8px 10px;
-      border-radius: 6px;
-      font-size: 0.84rem;
-      animation: fadeIn 0.25s ease;
-    }
-    .activity-item.youtube { border-left-color: var(--youtube); }
-    .activity-title { font-weight: 700; margin-bottom: 2px; }
-    .activity-detail { color: var(--text-muted); font-size: 0.8rem; }
-
-    .chat-line {
-      font-size: 0.9rem;
-      line-height: 1.4;
-      padding: 4px 6px;
-      border-radius: 6px;
-      word-break: break-word;
-      animation: fadeIn 0.2s ease;
-    }
-    .chat-line:hover { background: rgba(255, 255, 255, 0.05); }
-    .plat-tag {
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 4px;
-      margin-right: 5px;
-      text-transform: uppercase;
-    }
-    .tag-tw { background: var(--twitch); color: #fff; }
-    .tag-yt { background: var(--youtube); color: #fff; }
-    .chat-badge { height: 16px; vertical-align: middle; margin-right: 4px; }
-    .chat-emote { height: 24px; vertical-align: middle; margin: 0 2px; }
-    .chat-user { font-weight: 700; cursor: pointer; margin-right: 5px; }
-
-    .chat-input-area {
-      padding: 10px;
-      border-top: 1px solid var(--border-glow);
-      background: #121217;
+    .alert-card {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(145, 70, 255, 0.16) 0%, rgba(24, 24, 34, 0.9) 100%);
+      border-left: 4px solid var(--purple);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      animation: fadeUp 0.25s ease;
     }
-    .platform-checks { display: flex; gap: 12px; font-size: 0.8rem; color: var(--text-muted); }
-    .platform-checks label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+    .alert-card.youtube {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.18) 0%, rgba(24, 24, 34, 0.9) 100%);
+      border-left-color: #f59e0b;
+    }
+    .alert-card.raid {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.18) 0%, rgba(24, 24, 34, 0.9) 100%);
+      border-left-color: #10b981;
+    }
+    .alert-card.bits {
+      background: linear-gradient(90deg, rgba(234, 179, 8, 0.18) 0%, rgba(24, 24, 34, 0.9) 100%);
+      border-left-color: #eab308;
+    }
+    .alert-title { font-weight: 700; font-size: 0.88rem; margin-bottom: 2px; }
+    .alert-detail { font-size: 0.8rem; color: #d4d4d8; }
+    .alert-time {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      background: rgba(0, 0, 0, 0.35);
+      padding: 3px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
 
+    /* ================= MODAL MODERACIÓN ================= */
     #mod-modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(0, 0, 0, 0.75);
       align-items: center;
       justify-content: center;
-      z-index: 50;
+      z-index: 60;
+      padding: 16px;
     }
-    .mod-box {
-      background: #18181f;
+    .mod-card {
+      background: #181822;
       border: 1px solid var(--border-glow);
-      padding: 20px;
-      border-radius: 12px;
-      width: 300px;
-      text-align: center;
+      border-radius: 14px;
+      padding: 18px;
+      width: 100%;
+      max-width: 310px;
     }
-    .mod-box h3 { margin-bottom: 12px; font-size: 1rem; }
-    .mod-actions { display: flex; flex-direction: column; gap: 8px; }
+    .mod-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .mod-head h3 { font-size: 1rem; color: #e9d5ff; }
+    .mod-list { display: flex; flex-direction: column; gap: 8px; }
+    .mod-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #222230;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-align: left;
+    }
+    .mod-btn:hover { background: #2d2d3f; }
+    .mod-btn.ban { background: rgba(220, 38, 38, 0.25); border-color: rgba(220, 38, 38, 0.5); color: #fca5a5; }
 
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
 <body>
@@ -262,7 +509,8 @@
   <div id="login-screen">
     <div class="login-card">
       <h1>Stream Deck Pro</h1>
-      <p>Inicia sesión con tu plataforma principal para abrir tu panel de control en vivo.</p>
+      <p>Inicia sesión con Twitch o YouTube para entrar a tu panel multistream en vivo.</p>
+      <div id="auth-error-box" class="auth-error"></div>
 
       <a href="/auth/twitch" class="auth-btn btn-twitch">
         <span>Iniciar sesión con Twitch</span>
@@ -284,72 +532,132 @@
     </div>
   </div>
 
-  <!-- ================= 2. DASHBOARD MULTISTREAM ================= -->
+  <!-- ================= 2. DASHBOARD STREAM DECK PRO ================= -->
   <div id="dashboard-screen">
-    <header>
-      <div class="brand">⚡ Stream Deck Pro</div>
-      <div class="accounts-bar" id="accounts-bar"></div>
-    </header>
+    <!-- Barra Superior -->
+    <div class="topbar">
+      <div class="topbar-left" id="accounts-area"></div>
+      <div class="topbar-right">
+        <button class="top-btn yt-btn" id="btn-connect-yt" style="display:none;" onclick="connectYT()">▶ Conectar YT</button>
+        <button class="top-btn raid-toggle" id="btn-toggle-raid" style="display:none;" onclick="toggleRaidDrawer()">⚡ Raid</button>
+        <button class="top-btn logout-btn" onclick="logoutAll()">Salir</button>
+      </div>
+    </div>
 
-    <div class="main-grid">
-      <div class="panel">
-        <div class="panel-title">Controles y Actividad</div>
-        <div class="quick-controls">
-          <div class="row" id="raid-controls" style="display:none;">
-            <input type="text" id="raid-target" placeholder="Canal para raid..." />
-            <button class="btn-sm" onclick="startRaid()">Raid</button>
-            <button class="btn-sm danger" onclick="cancelRaid()">X</button>
+    <!-- Cajón de Raid -->
+    <div id="raid-drawer">
+      <input type="text" id="raid-target" placeholder="Canal destino (ej. rubius)" />
+      <button class="btn-purple" onclick="sendRaid()">Enviar</button>
+      <button class="btn-amber" onclick="raidNow()">Hacer Raid Ahora</button>
+      <button class="btn-red" onclick="cancelRaid()">Cancelar</button>
+    </div>
+
+    <!-- Contenedor Principal Dividido -->
+    <div class="split-container" id="split-container">
+      <!-- PANEL DE CHAT MULTISTREAM -->
+      <div class="pane" id="chat-pane">
+        <div class="pane-header">
+          <div class="pane-header-left">
+            <span>💬 Chat Multistream</span>
+            <button class="mini-btn" onclick="simulateTest()">Probar</button>
           </div>
-          <div class="row" id="yt-connect-row" style="display:none;">
-            <button class="btn-sm yt" style="width:100%;" onclick="connectYT()">🔴 Conectar Chat de Directo YT</button>
-          </div>
+          <div class="status-pills" id="chat-status-pills"></div>
         </div>
-        <div id="activity-feed"></div>
+
+        <div class="chat-body" id="chat-body" onscroll="handleChatScroll()">
+          <button id="scroll-bottom-btn" onclick="scrollChatBottom()">↓ Nuevos mensajes</button>
+        </div>
+
+        <!-- Selector de Emotes -->
+        <div id="emote-picker">
+          <div class="emote-main">
+            <div class="emote-sidebar">
+              <button class="emote-tab active" onclick="selectEmoteTab('fav', this)" title="Favoritos">★</button>
+              <button class="emote-tab" onclick="selectEmoteTab('recent', this)" title="Más usados">🕒</button>
+              <button class="emote-tab" onclick="selectEmoteTab('channel', this)" title="Mis Emotes">👑</button>
+              <button class="emote-tab" onclick="selectEmoteTab('subs', this)" title="Suscripciones">💜</button>
+              <button class="emote-tab" onclick="selectEmoteTab('7tv', this)" title="7TV">7TV</button>
+              <button class="emote-tab" onclick="selectEmoteTab('bttv', this)" title="BetterTTV">BTTV</button>
+              <button class="emote-tab" onclick="selectEmoteTab('global', this)" title="Globales">😀</button>
+            </div>
+            <div class="emote-content">
+              <input type="text" id="emote-search" placeholder="Buscar emote (ej. LUL, KEKW)..." oninput="renderEmoteGrid()" />
+              <div class="emote-section-label" id="emote-tab-title">EMOTES</div>
+              <div class="emote-grid" id="emote-grid"></div>
+            </div>
+          </div>
+          <div class="emote-footer" id="emote-hover-name">Pasa el cursor sobre un emote</div>
+        </div>
+
+        <!-- Barra de escritura -->
+        <form class="chat-composer" onsubmit="sendChat(event)">
+          <span class="target-pill active-tw" id="pill-send-tw" style="display:none;" onclick="toggleSendTarget('tw')">TW</span>
+          <span class="target-pill" id="pill-send-yt" style="display:none;" onclick="toggleSendTarget('yt')">YT</span>
+          <input type="text" id="chat-input" placeholder="Enviar mensaje al chat..." autocomplete="off" />
+          <button type="button" class="icon-btn" onclick="toggleEmotePicker()">😀</button>
+          <button type="submit" class="btn-purple">Enviar</button>
+        </form>
       </div>
 
-      <div class="panel" style="border-right:none;">
-        <div class="panel-title">
-          <span>Chat Unificado</span>
-          <span id="ws-status" style="font-size:0.75rem; color:#4ade80;">● Conectado</span>
+      <!-- Barra divisoria arrastrable -->
+      <div class="resizer" id="resizer"></div>
+
+      <!-- PANEL FEED DE ACTIVIDADES -->
+      <div class="pane" id="activity-pane">
+        <div class="pane-header">
+          <div class="pane-header-left">
+            <span>🔔 Feed de Actividades</span>
+          </div>
+          <div class="status-pills">
+            <button class="mini-btn filter-active-tw" id="filter-tw" onclick="toggleFeedFilter('twitch')">Twitch</button>
+            <button class="mini-btn filter-active-yt" id="filter-yt" onclick="toggleFeedFilter('youtube')">YouTube</button>
+          </div>
         </div>
-        <div id="chat-messages"></div>
-        <form class="chat-input-area" onsubmit="sendChat(event)">
-          <div class="platform-checks">
-            <label id="chk-tw-wrap" style="display:none;"><input type="checkbox" id="send-tw" checked /> Twitch</label>
-            <label id="chk-yt-wrap" style="display:none;"><input type="checkbox" id="send-yt" checked /> YouTube</label>
-          </div>
-          <div class="row">
-            <input type="text" id="chat-input" placeholder="Escribe un mensaje al chat..." autocomplete="off" />
-            <button type="submit" class="btn-sm">Enviar</button>
-          </div>
-        </form>
+        <div class="activity-body" id="activity-body"></div>
       </div>
     </div>
   </div>
 
   <!-- Modal Moderación -->
   <div id="mod-modal" onclick="if(event.target===this) this.style.display='none'">
-    <div class="mod-box">
-      <h3 id="mod-username">Moderar usuario</h3>
-      <div class="mod-actions">
-        <button class="btn-sm" onclick="execMod('delete')">🗑️ Borrar mensaje</button>
-        <button class="btn-sm" onclick="execMod('timeout', 60)">⏳ Timeout 1 min</button>
-        <button class="btn-sm" onclick="execMod('timeout', 600)">⏳ Timeout 10 min</button>
-        <button class="btn-sm danger" onclick="execMod('ban')">🚫 Banear usuario</button>
+    <div class="mod-card">
+      <div class="mod-head">
+        <h3 id="mod-user-title">Usuario</h3>
+        <button class="mini-btn" onclick="document.getElementById('mod-modal').style.display='none'">✕</button>
+      </div>
+      <div class="mod-list">
+        <button class="mod-btn" onclick="runModAction('delete')">🗑️ Borrar mensaje</button>
+        <button class="mod-btn" onclick="runModAction('timeout', 60)">⏳ Timeout 1 min</button>
+        <button class="mod-btn" onclick="runModAction('timeout', 600)">⏳ Timeout 10 min</button>
+        <button class="mod-btn ban" onclick="runModAction('ban')">🔨 Banear del canal</button>
       </div>
     </div>
   </div>
 
   <script>
+    let sessionData = null;
     let badgeMap = {};
-    let emoteMap = {};
+    let emoteSets = { channel: {}, subs: {}, global: {}, '7tv': {}, bttv: {} };
+    let allEmotesFlat = {};
+    let currentEmoteTab = 'channel';
+    let sendTargets = { tw: true, yt: false };
+    let feedFilters = { twitch: true, youtube: true };
     let selectedMod = null;
+    let autoScroll = true;
 
-    async function initApp() {
+    // Mostrar error si OAuth devolvió alguno
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('auth_error')) {
+      const box = document.getElementById('auth-error-box');
+      box.style.display = 'block';
+      box.textContent = 'Error al iniciar sesión: ' + urlParams.get('auth_error');
+    }
+
+    async function init() {
       const res = await fetch('/api/me');
-      const data = await res.json();
+      sessionData = await res.json();
 
-      if (!data.authenticated) {
+      if (!sessionData.authenticated) {
         document.getElementById('login-screen').style.display = 'flex';
         document.getElementById('dashboard-screen').style.display = 'none';
         return;
@@ -358,145 +666,329 @@
       document.getElementById('login-screen').style.display = 'none';
       document.getElementById('dashboard-screen').style.display = 'flex';
 
-      renderHeaderAccounts(data);
-      if (data.twitch) {
-        document.getElementById('raid-controls').style.display = 'flex';
-        document.getElementById('chk-tw-wrap').style.display = 'flex';
-        loadTwitchAssets();
+      setupAccountsUI();
+      setupResizer();
+      connectWS();
+
+      if (sessionData.twitch) {
+        await loadAllEmotesAndBadges();
+      } else {
+        await loadThirdPartyEmotes();
       }
-      if (data.youtube) {
-        document.getElementById('yt-connect-row').style.display = 'flex';
-        document.getElementById('chk-yt-wrap').style.display = 'flex';
-      }
-      connectWebSocket();
     }
 
-    function renderHeaderAccounts(data) {
-      const bar = document.getElementById('accounts-bar');
-      bar.innerHTML = '';
+    function setupAccountsUI() {
+      const accArea = document.getElementById('accounts-area');
+      const statusPills = document.getElementById('chat-status-pills');
+      accArea.innerHTML = '';
+      statusPills.innerHTML = '';
 
-      if (data.twitch) {
-        bar.innerHTML += `<span class="pill tw-connected"><img src="${data.twitch.avatar}" /> ${data.twitch.displayName}</span>`;
+      if (sessionData.twitch) {
+        accArea.innerHTML += `<span class="account-chip tw"><img src="${sessionData.twitch.avatar}" /> twitch.tv/${sessionData.twitch.login}</span>`;
+        statusPills.innerHTML += `<span class="status-badge on-tw">● #${sessionData.twitch.login}</span>`;
+        document.getElementById('btn-toggle-raid').style.display = 'inline-flex';
+        document.getElementById('pill-send-tw').style.display = 'inline-block';
+        sendTargets.tw = true;
       } else {
-        bar.innerHTML += `<a href="/auth/twitch" class="pill">+ Vincular Twitch</a>`;
+        accArea.innerHTML += `<a href="/auth/twitch" class="account-chip">+ Conectar Twitch</a>`;
+        sendTargets.tw = false;
       }
 
-      if (data.youtube) {
-        bar.innerHTML += `<span class="pill yt-connected"><img src="${data.youtube.avatar}" /> ${data.youtube.title}</span>`;
+      if (sessionData.youtube) {
+        accArea.innerHTML += `<span class="account-chip yt"><img src="${sessionData.youtube.avatar}" /> ${sessionData.youtube.title}</span>`;
+        statusPills.innerHTML += `<span class="status-badge ${sessionData.youtube.connected ? 'on-yt' : ''}" id="yt-pill-status">▶ YT</span>`;
+        document.getElementById('btn-connect-yt').style.display = 'inline-flex';
+        document.getElementById('pill-send-yt').style.display = 'inline-block';
+        if (!sessionData.twitch) {
+          sendTargets.yt = true;
+          document.getElementById('pill-send-yt').classList.add('active-yt');
+        }
       } else {
-        bar.innerHTML += `<a href="/auth/google" class="pill">+ Vincular YouTube</a>`;
+        accArea.innerHTML += `<a href="/auth/google" class="account-chip">+ Conectar YouTube</a>`;
       }
-
-      bar.innerHTML += `<button class="pill" onclick="logoutAll()">Salir</button>`;
     }
 
     async function logoutAll() {
       await fetch('/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-      location.reload();
+      location.href = '/';
     }
 
-    async function loadTwitchAssets() {
+    // ================= EMOTES & BADGES =================
+    async function loadAllEmotesAndBadges() {
       try {
         const [bRes, eRes] = await Promise.all([fetch('/api/badges'), fetch('/api/emotes/user')]);
         const bData = await bRes.json();
         const eData = await eRes.json();
         badgeMap = bData.badges || {};
-        emoteMap = { ...(eData.globalEmotes || {}), ...(eData.subEmotes || {}), ...(eData.channelEmotes || {}) };
+        emoteSets.channel = eData.channelEmotes || {};
+        emoteSets.subs = eData.subEmotes || {};
+        emoteSets.global = eData.globalEmotes || {};
       } catch (e) {}
+      await loadThirdPartyEmotes();
     }
 
-    function formatMessageWithEmotes(text) {
-      const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      return escaped.split(' ').map(word => {
-        if (emoteMap[word]) return `<img class="chat-emote" src="${emoteMap[word]}" alt="${word}" title="${word}" />`;
+    async function loadThirdPartyEmotes() {
+      try {
+        const [stvRes, bttvRes] = await Promise.all([
+          fetch('https://7tv.io').then(r => r.json()).catch(() => ({})),
+          fetch('https://betterttv.net').then(r => r.json()).catch(() => [])
+        ]);
+        (stvRes.emotes || []).forEach(e => {
+          emoteSets['7tv'][e.name] = `https://7tv.app{e.id}/2x.webp`;
+        });
+        (Array.isArray(bttvRes) ? bttvRes : []).forEach(e => {
+          emoteSets.bttv[e.code] = `https://betterttv.net{e.id}/2x`;
+        });
+      } catch (e) {}
+
+      allEmotesFlat = {
+        ...emoteSets.global,
+        ...emoteSets['7tv'],
+        ...emoteSets.bttv,
+        ...emoteSets.subs,
+        ...emoteSets.channel
+      };
+      renderEmoteGrid();
+    }
+
+    function toggleEmotePicker() {
+      const picker = document.getElementById('emote-picker');
+      picker.style.display = picker.style.display === 'flex' ? 'none' : 'flex';
+      if (picker.style.display === 'flex') renderEmoteGrid();
+    }
+
+    function selectEmoteTab(tab, btn) {
+      currentEmoteTab = tab;
+      document.querySelectorAll('.emote-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderEmoteGrid();
+    }
+
+    function getRecentEmotes() {
+      try { return JSON.parse(localStorage.getItem('recent_emotes') || '{}'); } catch { return {}; }
+    }
+    function getFavEmotes() {
+      try { return JSON.parse(localStorage.getItem('fav_emotes') || '{}'); } catch { return {}; }
+    }
+
+    function renderEmoteGrid() {
+      const grid = document.getElementById('emote-grid');
+      const title = document.getElementById('emote-tab-title');
+      const query = document.getElementById('emote-search').value.trim().toLowerCase();
+      grid.innerHTML = '';
+
+      let source = {};
+      const titles = {
+        fav: '★ FAVORITOS',
+        recent: '🕒 MÁS USADOS',
+        channel: '👑 MIS EMOTES DEL CANAL',
+        subs: '💜 SUSCRIPCIONES / OTROS CANALES',
+        '7tv': '7TV GLOBALES',
+        bttv: 'BETTERTTV GLOBALES',
+        global: '😀 EMOTES GLOBALES TWITCH'
+      };
+      title.textContent = titles[currentEmoteTab] || 'EMOTES';
+
+      if (query) {
+        source = allEmotesFlat;
+        title.textContent = `BUSCANDO "${query.toUpperCase()}"`;
+      } else if (currentEmoteTab === 'fav') {
+        source = Object.keys(getFavEmotes()).length ? getFavEmotes() : emoteSets.channel;
+      } else if (currentEmoteTab === 'recent') {
+        source = Object.keys(getRecentEmotes()).length ? getRecentEmotes() : emoteSets.channel;
+      } else {
+        source = emoteSets[currentEmoteTab] || {};
+      }
+
+      Object.entries(source).forEach(([name, url]) => {
+        if (query && !name.toLowerCase().includes(query)) return;
+        const div = document.createElement('div');
+        div.className = 'emote-item';
+        div.innerHTML = `<img src="${url}" alt="${name}" loading="lazy" />`;
+        div.onmouseenter = () => { document.getElementById('emote-hover-name').textContent = name; };
+        div.onclick = () => {
+          const inp = document.getElementById('chat-input');
+          inp.value = (inp.value ? inp.value + ' ' : '') + name + ' ';
+          inp.focus();
+          const rec = getRecentEmotes();
+          rec[name] = url;
+          localStorage.setItem('recent_emotes', JSON.stringify(rec));
+        };
+        div.oncontextmenu = (e) => {
+          e.preventDefault();
+          const fav = getFavEmotes();
+          if (fav[name]) delete fav[name]; else fav[name] = url;
+          localStorage.setItem('fav_emotes', JSON.stringify(fav));
+          renderEmoteGrid();
+        };
+        grid.appendChild(div);
+      });
+    }
+
+    function parseEmotes(text) {
+      const clean = text.replace(/[\u{E0000}-\u{E007F}]/gu, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return clean.split(/\s+/).map(word => {
+        if (allEmotesFlat[word]) {
+          return `<img class="emote-img" src="${allEmotesFlat[word]}" alt="${word}" title="${word}" />`;
+        }
         return word;
       }).join(' ');
     }
 
-    function connectWebSocket() {
+    // ================= WEBSOCKET & MENSAJES =================
+    function connectWS() {
       const proto = location.protocol === 'https:' ? 'wss' : 'ws';
       const ws = new WebSocket(`${proto}://${location.host}`);
 
-      ws.onmessage = (event) => {
-        const msg = JSON.parse(event.data);
-        if (msg.type === 'chat') appendChat(msg);
-        if (msg.type === 'activity') appendActivity(msg);
+      ws.onmessage = (e) => {
+        const data = JSON.parse(e.data);
+        if (data.type === 'chat') addChatMessage(data);
+        if (data.type === 'activity') addActivityAlert(data);
+        if (data.type === 'yt_status') {
+          const pill = document.getElementById('yt-pill-status');
+          if (pill) pill.classList.toggle('on-yt', !!data.connected);
+        }
       };
-      ws.onclose = () => setTimeout(connectWebSocket, 3000);
+      ws.onclose = () => setTimeout(connectWS, 3000);
     }
 
-    function appendActivity(ev) {
-      const feed = document.getElementById('activity-feed');
+    function addChatMessage(msg) {
+      const body = document.getElementById('chat-body');
+      const btnBottom = document.getElementById('scroll-bottom-btn');
       const div = document.createElement('div');
-      div.className = `activity-item ${ev.platform}`;
-      div.innerHTML = `<div class="activity-title">${ev.title}</div><div class="activity-detail">${ev.detail}</div>`;
-      feed.prepend(div);
-    }
+      div.className = 'chat-msg';
 
-    function appendChat(msg) {
-      const box = document.getElementById('chat-messages');
-      const div = document.createElement('div');
-      div.className = 'chat-line';
-
-      const tag = msg.platform === 'twitch'
-        ? `<span class="plat-tag tag-tw">TW</span>`
-        : `<span class="plat-tag tag-yt">YT</span>`;
+      const platBadge = msg.platform === 'twitch'
+        ? `<span class="plat-icon plat-tw">TW</span>`
+        : `<span class="plat-icon plat-yt">YT</span>`;
 
       let badgesHtml = '';
       if (msg.platform === 'twitch' && msg.badges) {
         for (const [setId, ver] of Object.entries(msg.badges)) {
           const b = badgeMap[setId]?.[ver];
-          if (b) badgesHtml += `<img class="chat-badge" src="${b.url}" title="${b.title}" />`;
+          if (b) badgesHtml += `<img class="badge-img" src="${b.url}" title="${b.title}" />`;
         }
+      } else if (msg.platform === 'youtube' && Array.isArray(msg.badges)) {
+        if (msg.badges.includes('owner')) badgesHtml += `<span class="yt-role-badge" title="Propietario del canal">👑</span>`;
+        if (msg.badges.includes('mod')) badgesHtml += `<span class="yt-role-badge" title="Moderador">🔧</span>`;
+        if (msg.badges.includes('member')) badgesHtml += `<span class="yt-role-badge" title="Miembro del canal">⭐</span>`;
       }
 
-      const userSpan = document.createElement('span');
-      userSpan.className = 'chat-user';
-      userSpan.style.color = msg.color || '#fff';
-      userSpan.textContent = msg.user + ':';
+      const author = document.createElement('span');
+      author.className = 'chat-author';
+      author.style.color = msg.color || '#c084fc';
+      author.textContent = msg.user + ':';
       if (msg.platform === 'twitch' && msg.userId) {
-        userSpan.onclick = () => {
+        author.onclick = () => {
           selectedMod = { userId: msg.userId, messageId: msg.messageId, user: msg.user };
-          document.getElementById('mod-username').textContent = `Moderar a ${msg.user}`;
+          document.getElementById('mod-user-title').textContent = msg.user;
           document.getElementById('mod-modal').style.display = 'flex';
         };
       }
 
-      div.innerHTML = tag + badgesHtml;
-      div.appendChild(userSpan);
       const textSpan = document.createElement('span');
-      textSpan.innerHTML = formatMessageWithEmotes(msg.text);
+      textSpan.innerHTML = parseEmotes(msg.text);
+
+      div.innerHTML = platBadge + badgesHtml;
+      div.appendChild(author);
       div.appendChild(textSpan);
 
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
+      body.insertBefore(div, btnBottom);
+      if (autoScroll) {
+        body.scrollTop = body.scrollHeight;
+      } else {
+        btnBottom.style.display = 'block';
+      }
+    }
+
+    function handleChatScroll() {
+      const body = document.getElementById('chat-body');
+      const nearBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 45;
+      autoScroll = nearBottom;
+      if (nearBottom) document.getElementById('scroll-bottom-btn').style.display = 'none';
+    }
+
+    function scrollChatBottom() {
+      const body = document.getElementById('chat-body');
+      body.scrollTop = body.scrollHeight;
+      autoScroll = true;
+      document.getElementById('scroll-bottom-btn').style.display = 'none';
+    }
+
+    function addActivityAlert(ev) {
+      const feed = document.getElementById('activity-body');
+      const card = document.createElement('div');
+      card.dataset.platform = ev.platform;
+      let extraClass = ev.platform === 'youtube' ? 'youtube' : '';
+      if ((ev.title || '').toLowerCase().includes('raid')) extraClass = 'raid';
+      if ((ev.title || '').toLowerCase().includes('bits')) extraClass = 'bits';
+
+      card.className = `alert-card ${extraClass}`;
+      if (!feedFilters[ev.platform]) card.style.display = 'none';
+
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      card.innerHTML = `
+        <div>
+          <div class="alert-title">${ev.title}</div>
+          <div class="alert-detail">${ev.detail}</div>
+        </div>
+        <span class="alert-time">${now}</span>
+      `;
+      feed.prepend(card);
+    }
+
+    function toggleFeedFilter(platform) {
+      feedFilters[platform] = !feedFilters[platform];
+      const btn = document.getElementById(platform === 'twitch' ? 'filter-tw' : 'filter-yt');
+      btn.classList.toggle(platform === 'twitch' ? 'filter-active-tw' : 'filter-active-yt', feedFilters[platform]);
+
+      document.querySelectorAll('.alert-card').forEach(card => {
+        if (card.dataset.platform === platform) {
+          card.style.display = feedFilters[platform] ? 'flex' : 'none';
+        }
+      });
+    }
+
+    // ================= ACCIONES DE CHAT, RAID Y MODERACIÓN =================
+    function toggleSendTarget(p) {
+      sendTargets[p] = !sendTargets[p];
+      const pill = document.getElementById(p === 'tw' ? 'pill-send-tw' : 'pill-send-yt');
+      pill.classList.toggle(p === 'tw' ? 'active-tw' : 'active-yt', sendTargets[p]);
     }
 
     async function sendChat(e) {
       e.preventDefault();
-      const input = document.getElementById('chat-input');
-      const message = input.value.trim();
+      const inp = document.getElementById('chat-input');
+      const message = inp.value.trim();
       if (!message) return;
-
-      const platforms = {
-        twitch: document.getElementById('send-tw')?.checked,
-        youtube: document.getElementById('send-yt')?.checked
-      };
-      input.value = '';
+      inp.value = '';
 
       const res = await fetch('/api/chat/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message, platforms })
+        body: JSON.stringify({ message, platforms: { twitch: sendTargets.tw, youtube: sendTargets.yt } })
       });
       const data = await res.json();
       if (!data.ok && data.error) alert(data.error);
     }
 
-    async function startRaid() {
+    function toggleRaidDrawer() {
+      const d = document.getElementById('raid-drawer');
+      d.style.display = d.style.display === 'flex' ? 'none' : 'flex';
+    }
+
+    async function sendRaid() {
       const target = document.getElementById('raid-target').value.trim();
       if (!target) return;
       const res = await fetch('/api/raid', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target }) });
+      const data = await res.json();
+      if (!data.ok) alert(data.error);
+    }
+
+    async function raidNow() {
+      const target = document.getElementById('raid-target').value.trim();
+      if (!target) return;
+      const res = await fetch('/api/raid/now', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target }) });
       const data = await res.json();
       if (!data.ok) alert(data.error);
     }
@@ -508,12 +1000,16 @@
     }
 
     async function connectYT() {
+      const btn = document.getElementById('btn-connect-yt');
+      btn.textContent = 'Conectando...';
       const res = await fetch('/api/youtube/connect', { method: 'POST' });
       const data = await res.json();
-      if (!data.ok) alert(data.error);
+      btn.textContent = data.ok ? '● YT Activo' : '▶ Conectar YT';
+      if (data.ok) btn.classList.add('active');
+      else alert(data.error);
     }
 
-    async function execMod(action, duration) {
+    async function runModAction(action, duration) {
       if (!selectedMod) return;
       document.getElementById('mod-modal').style.display = 'none';
       const res = await fetch('/api/mod/action', {
@@ -525,7 +1021,46 @@
       if (!data.ok) alert(data.error);
     }
 
-    initApp();
+    function simulateTest() {
+      addChatMessage({ platform: 'twitch', user: 'ViewerTwitch', color: '#38bdf8', text: 'Probando emote LUL', badges: { broadcaster: '1' } });
+      addChatMessage({ platform: 'youtube', user: 'ViewerYT', color: '#4ade80', text: 'Saludos desde YouTube 🔥', badges: ['member'] });
+      addActivityAlert({ platform: 'youtube', title: 'Super Chat $5.00', detail: 'FanYT: ¡Sigue así!' });
+      addActivityAlert({ platform: 'twitch', title: '¡Raid Entrante!', detail: 'StreamerAmigo llegó con 45 viewers' });
+    }
+
+    // ================= BARRA DIVISORIA REDIMENSIONABLE =================
+    function setupResizer() {
+      const resizer = document.getElementById('resizer');
+      const chatPane = document.getElementById('chat-pane');
+      const container = document.getElementById('split-container');
+      let isResizing = false;
+
+      const startResize = () => { isResizing = true; resizer.classList.add('dragging'); };
+      const stopResize = () => { isResizing = false; resizer.classList.remove('dragging'); };
+      const onMove = (clientX, clientY) => {
+        if (!isResizing) return;
+        const rect = container.getBoundingClientRect();
+        if (window.innerWidth > 768) {
+          const pct = ((clientX - rect.left) / rect.width) * 100;
+          if (pct > 25 && pct < 80) chatPane.style.width = pct + '%';
+        } else {
+          const pct = ((clientY - rect.top) / rect.height) * 100;
+          if (pct > 25 && pct < 80) chatPane.style.height = pct + '%';
+        }
+      };
+
+      resizer.addEventListener('mousedown', startResize);
+      window.addEventListener('mouseup', stopResize);
+      window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+
+      resizer.addEventListener('touchstart', startResize, { passive: true });
+      window.addEventListener('touchend', stopResize);
+      window.addEventListener('touchmove', e => {
+        if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+    }
+
+    init();
   </script>
 </body>
 </html>
