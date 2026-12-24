@@ -390,6 +390,56 @@ wss.on('connection', (ws, req) => {
 // ==========================================
 // 3. ENDPOINTS: INICIAR, FORZAR Y CANCELAR RAID
 // ==========================================
+// ==========================================
+// BUSCADOR DE CANALES PARA RAID (AUTOCOMPLETADO)
+// ==========================================
+app.get('/api/raid/search', async (req, res) => {
+  const tw = req.session.twitch;
+  if (!tw) return res.json({ channels: [] });
+
+  const q = (req.query.q || '').trim();
+  const headers = getTwitchHeaders(tw);
+
+  try {
+    // Si no ha escrito nada, mostrar canales que sigue y están en vivo
+    if (!q) {
+      const folRes = await fetch(`${TWITCH_HELIX_URL}/streams/followed?user_id=${tw.id}&first=8`, { headers });
+      if (!folRes.ok) return res.json({ channels: [] });
+      const folData = await folRes.json();
+      const ids = (folData.data || []).map(s => `id=${s.user_id}`).join('&');
+      let avatars = {};
+      if (ids) {
+        const uRes = await fetch(`${TWITCH_HELIX_URL}/users?${ids}`, { headers });
+        const uData = await uRes.json();
+        (uData.data || []).forEach(u => { avatars[u.id] = u.profile_image_url; });
+      }
+      const channels = (folData.data || []).map(s => ({
+        login: s.user_login,
+        displayName: s.user_name,
+        avatar: avatars[s.user_id] || '',
+        isLive: true,
+        game: s.game_name || 'En vivo',
+        viewers: s.viewer_count
+      }));
+      return res.json({ channels });
+    }
+
+    // Si escribió letras, buscar canales en Twitch
+    const searchRes = await fetch(`${TWITCH_HELIX_URL}/search/channels?query=${encodeURIComponent(q)}&first=6`, { headers });
+    const searchData = await searchRes.json();
+    const channels = (searchData.data || []).map(c => ({
+      login: c.broadcaster_login,
+      displayName: c.display_name,
+      avatar: c.thumbnail_url || '',
+      isLive: !!c.is_live,
+      game: c.game_name || ''
+    }));
+    res.json({ channels });
+  } catch (err) {
+    res.json({ channels: [] });
+  }
+});
+
 app.post('/api/raid', async (req, res) => {
   const tw = req.session.twitch;
   if (!tw) return res.status(401).json({ error: 'Inicia sesión con Twitch primero.' });
