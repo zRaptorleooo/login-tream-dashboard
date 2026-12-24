@@ -1288,10 +1288,17 @@
         if (!me.twitch) {
           document.getElementById('linkTwitchBtn').style.display = 'inline-flex';
         }
-        if (!me.youtube) {
-          document.getElementById('linkYtBtn').style.display = 'inline-flex';
-          document.getElementById('btnConnectYT').style.display = 'none';
+        if (!me.twitch) {
+          document.getElementById('linkTwitchBtn').style.display = 'inline-flex';
         }
+        if (me.youtube) {
+          document.getElementById('btnConnectYT').style.display = 'inline-flex';
+          document.getElementById('ytChannelDisplay').value = me.youtube.title || 'Conectado';
+        } else {
+          document.getElementById('linkYtBtn').style.display = 'inline-flex';
+          document.getElementById('ytChannelDisplay').value = '';
+        }
+
 
         applySavedDesktopWidth();
         loadTwitchBadges();
