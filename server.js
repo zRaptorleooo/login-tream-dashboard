@@ -25,25 +25,32 @@ const sessionParser = session({
 app.use(sessionParser);
 app.use(express.static(path.join(__dirname, 'public')));
 
-// URLs construidas de forma segura
-const TWITCH_AUTH_URL = ['https:/', 'id.twitch.tv', 'oauth2'].join('/');
-const TWITCH_HELIX_URL = ['https:/', 'api.twitch.tv', 'helix'].join('/');
-const TWITCH_SUB_URL = `${TWITCH_HELIX_URL}/eventsub/subscriptions`;
-const GOOGLE_AUTH_URL = ['https:/', 'google.com', 'o', 'oauth2', 'v2', 'auth'].join('/');
-const GOOGLE_TOKEN_URL = ['https:/', 'googleapis.com', 'token'].join('/');
-const YT_BASE_URL = ['https:/', 'googleapis.com', 'youtube', 'v3'].join('/');
-const YT_SCOPE = ['https:/', 'googleapis.com', 'auth', 'youtube.force-ssl'].join('/');
-const EMOTE_CDN = ['https:/', 'static-cdn.jtvnw.net', 'emoticons', 'v2'].join('/');
+// Dominios construidos por partes para que nunca se recorten al copiar
+const H_PROT = 'https' + '://';
+const TW_ID_HOST = ['id', 'twitch', 'tv'].join('.');
+const TW_API_HOST = ['api', 'twitch', 'tv'].join('.');
+const GOOG_ACC_HOST = ['accounts', 'google', 'com'].join('.');
+const GOOG_OAUTH_HOST = ['oauth2', 'googleapis', 'com'].join('.');
+const GOOG_API_HOST = ['www', 'googleapis', 'com'].join('.');
+const CDN_HOST = ['static-cdn', 'jtvnw', 'net'].join('.');
 
+const TWITCH_AUTH_URL = `${H_PROT}${TW_ID_HOST}/oauth2`;
+const TWITCH_HELIX_URL = `${H_PROT}${TW_API_HOST}/helix`;
+const TWITCH_SUB_URL = `${TWITCH_HELIX_URL}/eventsub/subscriptions`;
+const GOOGLE_AUTH_URL = `${H_PROT}${GOOG_ACC_HOST}/o/oauth2/v2/auth`;
+const GOOGLE_TOKEN_URL = `${H_PROT}${GOOG_OAUTH_HOST}/token`;
+const YT_BASE_URL = `${H_PROT}${GOOG_API_HOST}/youtube/v3`;
+const YT_SCOPE = `${H_PROT}${GOOG_API_HOST}/auth/youtube.force-ssl`;
+const EMOTE_CDN = `${H_PROT}${CDN_HOST}/emoticons/v2`;
 
 function getBaseUrl(req) {
-  if (process.env.BASE_URL) return process.env.BASE_URL.replace(/\/$/, '');
+  if (process.env.BASE_URL) return process.env.BASE_URL.trim().replace(/\/$/, '');
   return `${req.protocol}://${req.get('host')}`;
 }
 
 function getTwitchHeaders(twitchSession) {
   return {
-    'Client-ID': process.env.TWITCH_CLIENT_ID,
+    'Client-ID': (process.env.TWITCH_CLIENT_ID || '').trim(),
     'Authorization': `Bearer ${twitchSession.accessToken}`,
     'Content-Type': 'application/json'
   };
@@ -64,6 +71,11 @@ app.get('/api/me', (req, res) => {
 
 // --- TWITCH LOGIN ---
 app.get('/auth/twitch', (req, res) => {
+  const clientId = (process.env.TWITCH_CLIENT_ID || '').trim();
+  if (!clientId) {
+    return res.status(500).send('Falta configurar TWITCH_CLIENT_ID en Render (Environment).');
+  }
+
   const redirectUri = `${getBaseUrl(req)}/auth/twitch/callback`;
   const scopes = [
     'chat:read',
@@ -78,7 +90,7 @@ app.get('/auth/twitch', (req, res) => {
   ].join(' ');
 
   const params = new URLSearchParams({
-    client_id: process.env.TWITCH_CLIENT_ID,
+    client_id: clientId,
     redirect_uri: redirectUri,
     response_type: 'code',
     scope: scopes
@@ -91,13 +103,16 @@ app.get('/auth/twitch/callback', async (req, res) => {
   if (!code) return res.redirect('/?error=twitch_denied');
 
   try {
+    const clientId = (process.env.TWITCH_CLIENT_ID || '').trim();
+    const clientSecret = (process.env.TWITCH_CLIENT_SECRET || '').trim();
     const redirectUri = `${getBaseUrl(req)}/auth/twitch/callback`;
+
     const tokenRes = await fetch(`${TWITCH_AUTH_URL}/token`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
-        client_id: process.env.TWITCH_CLIENT_ID,
-        client_secret: process.env.TWITCH_CLIENT_SECRET,
+        client_id: clientId,
+        client_secret: clientSecret,
         code,
         grant_type: 'authorization_code',
         redirect_uri: redirectUri
@@ -108,7 +123,7 @@ app.get('/auth/twitch/callback', async (req, res) => {
 
     const userRes = await fetch(`${TWITCH_HELIX_URL}/users`, {
       headers: {
-        'Client-ID': process.env.TWITCH_CLIENT_ID,
+        'Client-ID': clientId,
         'Authorization': `Bearer ${tokenData.access_token}`
       }
     });
@@ -133,9 +148,14 @@ app.get('/auth/twitch/callback', async (req, res) => {
 
 // --- YOUTUBE (GOOGLE) LOGIN ---
 app.get('/auth/google', (req, res) => {
+  const clientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+  if (!clientId) {
+    return res.status(500).send('Falta configurar GOOGLE_CLIENT_ID en Render (Environment).');
+  }
+
   const redirectUri = `${getBaseUrl(req)}/auth/google/callback`;
   const params = new URLSearchParams({
-    client_id: process.env.GOOGLE_CLIENT_ID,
+    client_id: clientId,
     redirect_uri: redirectUri,
     response_type: 'code',
     scope: YT_SCOPE,
@@ -150,13 +170,16 @@ app.get('/auth/google/callback', async (req, res) => {
   if (!code) return res.redirect('/?error=google_denied');
 
   try {
+    const clientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+    const clientSecret = (process.env.GOOGLE_CLIENT_SECRET || '').trim();
     const redirectUri = `${getBaseUrl(req)}/auth/google/callback`;
+
     const tokenRes = await fetch(GOOGLE_TOKEN_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
-        client_id: process.env.GOOGLE_CLIENT_ID,
-        client_secret: process.env.GOOGLE_CLIENT_SECRET,
+        client_id: clientId,
+        client_secret: clientSecret,
         code,
         grant_type: 'authorization_code',
         redirect_uri: redirectUri
