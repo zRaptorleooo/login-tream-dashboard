@@ -447,7 +447,7 @@
     <div class="control-group" style="gap: 10px;">
       <!-- Mitad Twitch -->
       <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:0;">
-        <button onclick="connectTwitch()">Conectar</button>
+        <button id="btnConnectTW" onclick="connectTwitch()">Activar TW</button>
         <div class="input-wrapper">
           <span class="input-prefix">twitch.tv/</span>
           <input type="text" id="channelInput" placeholder="canal" />
@@ -463,10 +463,10 @@
         </a>
         <button class="btn-yt" onclick="connectYouTube()" id="btnConnectYT" style="display:none;">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-          <span id="ytBtnLabel">Conectar YT</span>
+          <span id="ytBtnLabel">Activar YT</span>
         </button>
         <div class="input-wrapper">
-          <span class="input-prefix">youtube.com/</span>
+          <span class="input-prefix">youtube.com</span>
           <input type="text" id="ytChannelDisplay" placeholder="sin vincular" readonly style="cursor:default;color:var(--text-primary);" />
         </div>
       </div>
@@ -1168,6 +1168,8 @@
         ws.send('NICK justinfan' + Math.floor(Math.random() * 99999));
         ws.send(`JOIN #${channel}`);
         document.getElementById('twitchStatus').classList.add('online');
+        const btnTw = document.getElementById('btnConnectTW');
+        if (btnTw) btnTw.textContent = 'TW Activo';
         addActivity('twitch', 'Twitch Conectado', `Leyendo chat de #${channel}`);
       };
 
@@ -1211,6 +1213,8 @@
 
       ws.onclose = () => {
         document.getElementById('twitchStatus').classList.remove('online');
+        const btnTw = document.getElementById('btnConnectTW');
+        if (btnTw) btnTw.textContent = 'Activar TW';
         reconnectTimer = setTimeout(connectTwitch, 4000);
       };
     }
@@ -1226,15 +1230,15 @@
         if (!res.ok) {
           addActivity('youtube', 'Aviso YouTube', data.error || 'No se pudo conectar');
           btn.classList.remove('connected');
-          label.textContent = 'Conectar YT';
+          label.textContent = 'Activar YT';
         } else {
           btn.classList.add('connected');
-          label.textContent = 'YT Conectado';
+          label.textContent = 'YT Activo';
         }
       } catch (err) {
         addActivity('youtube', 'Error de red', 'No se pudo contactar con el servidor');
         btn.classList.remove('connected');
-        label.textContent = 'Conectar YT';
+        label.textContent = 'Activar YT';
       } finally {
         btn.disabled = false;
       }
@@ -1253,11 +1257,12 @@
           const btn = document.getElementById('btnConnectYT');
           const label = document.getElementById('ytBtnLabel');
           btn.classList.toggle('connected', !!data.connected);
-          label.textContent = data.connected ? 'YT Conectado' : 'Conectar YT';
+          label.textContent = data.connected ? 'YT Activo' : 'Activar YT';
         }
       };
       backendWs.onclose = () => setTimeout(connectBackend, 4000);
     }
+
 
     function simulateEvents() {
       addChatMessage('twitch', 'ViewerTwitch', '#10b981', 'Probando emote LUL', '425618:14-16', 'broadcaster/1');
