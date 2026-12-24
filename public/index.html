@@ -1793,14 +1793,50 @@
       }
     }
 
+    const IGNORED_TTS_BOTS = new Set([
+      'streamelements',
+      'nightbot',
+      'streamlabs',
+      'moobot',
+      'fossabot',
+      'wizebot',
+      'sery_bot',
+      'botrix',
+      'botrixoficial',
+      'kofistreambot',
+      'soundalerts',
+      'pokemoncommunitygame',
+      'commanderroot',
+      'creatisbot',
+      'coebot',
+      'deepbot',
+      'phantombot',
+      'vivbot',
+      'stay_hydrated_bot'
+    ]);
+
     function speakChatMessage(user, text) {
       if (!ttsEnabled || !('speechSynthesis' in window)) return;
-      const cleanText = text.replace(/https?:\/\/\S+/g, 'enlace').trim();
+
+      const lowerUser = (user || '').trim().toLowerCase();
+      // 1. Ignorar bots conocidos o usuarios que terminen en "bot"
+      if (IGNORED_TTS_BOTS.has(lowerUser) || lowerUser.endsWith('bot')) {
+        return;
+      }
+
+      const trimmedText = (text || '').trim();
+      // 2. Ignorar comandos del chat (!discord, !rank, etc.)
+      if (trimmedText.startsWith('!')) {
+        return;
+      }
+
+      const cleanText = trimmedText.replace(/https?:\/\/\S+/g, 'enlace').trim();
       if (!cleanText) return;
 
       ttsQueue.push(`${user} dice: ${cleanText}`);
       processNextTts();
     }
+
 
     function toggleAlertSound() {
       alertSoundEnabled = !alertSoundEnabled;
