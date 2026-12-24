@@ -57,7 +57,7 @@ function getTwitchHeaders(twitchSession) {
 }
 
 // ==========================================
-// 1. AUTENTICACIÓN OAUTH2 (TWITCH Y YOUTUBE)
+// 0. RUTAS DE INICIO DE SESIÓN (OAUTH2)
 // ==========================================
 app.get('/api/me', (req, res) => {
   const tw = req.session.twitch || null;
@@ -69,12 +69,9 @@ app.get('/api/me', (req, res) => {
   });
 });
 
-// --- LOGIN TWITCH ---
 app.get('/auth/twitch', (req, res) => {
   const clientId = (process.env.TWITCH_CLIENT_ID || '').trim();
-  if (!clientId) {
-    return res.status(500).send('Falta configurar TWITCH_CLIENT_ID en Render.');
-  }
+  if (!clientId) return res.status(500).send('Falta configurar TWITCH_CLIENT_ID en Render.');
 
   const redirectUri = `${getBaseUrl(req)}/auth/twitch/callback`;
   const scopes = [
@@ -95,7 +92,6 @@ app.get('/auth/twitch', (req, res) => {
     response_type: 'code',
     scope: scopes
   });
-
   res.redirect(`${TWITCH_AUTH_URL}/authorize?${params.toString()}`);
 });
 
@@ -151,12 +147,9 @@ app.get('/auth/twitch/callback', async (req, res) => {
   }
 });
 
-// --- LOGIN YOUTUBE (GOOGLE) ---
 app.get('/auth/google', (req, res) => {
   const clientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
-  if (!clientId) {
-    return res.status(500).send('Falta configurar GOOGLE_CLIENT_ID en Render.');
-  }
+  if (!clientId) return res.status(500).send('Falta configurar GOOGLE_CLIENT_ID en Render.');
 
   const redirectUri = `${getBaseUrl(req)}/auth/google/callback`;
   const params = new URLSearchParams({
@@ -167,7 +160,6 @@ app.get('/auth/google', (req, res) => {
     access_type: 'offline',
     prompt: 'consent'
   });
-
   res.redirect(`${GOOGLE_AUTH_URL}?${params.toString()}`);
 });
 
@@ -218,7 +210,6 @@ app.get('/auth/google/callback', async (req, res) => {
   }
 });
 
-// --- CERRAR SESIÓN ---
 app.post('/auth/logout', (req, res) => {
   const { platform } = req.body;
   if (platform === 'twitch') delete req.session.twitch;
@@ -228,7 +219,53 @@ app.post('/auth/logout', (req, res) => {
 });
 
 // ==========================================
-// 2. WEBSOCKET POR USUARIO (EVENTSUB + CHAT)
+// 1. ENDPOINT: INSIGNIAS / EMBLEMAS DE TWITCH
+// ==========================================
+app.get('/api/badges', async (req, res) => {
+  const tw = req.session.twitch;
+  if (!tw) return res.json({ badges: {} });
+
+  try {
+    const headers = getTwitchHeaders(tw);
+    const broadcasterId = tw.id;
+
+    const [globalRes, channelRes] = await Promise.all([
+      fetch(`${TWITCH_HELIX_URL}/chat/badges/global`, { headers }),
+      fetch(`${TWITCH_HELIX_URL}/chat/badges?broadcaster_id=${broadcasterId}`, { headers })
+    ]);
+
+    const globalData = await globalRes.json();
+    const channelData = await channelRes.json();
+    const badgeMap = {};
+
+    (globalData.data || []).forEach(set => {
+      badgeMap[set.set_id] = {};
+      (set.versions || []).forEach(v => {
+        badgeMap[set.set_id][v.id] = {
+          url: v.image_url_2x || v.image_url_1x,
+          title: v.title || set.set_id
+        };
+      });
+    });
+
+    (channelData.data || []).forEach(set => {
+      if (!badgeMap[set.set_id]) badgeMap[set.set_id] = {};
+      (set.versions || []).forEach(v => {
+        badgeMap[set.set_id][v.id] = {
+          url: v.image_url_2x || v.image_url_1x,
+          title: v.title || set.set_id
+        };
+      });
+    });
+
+    res.json({ badges: badgeMap });
+  } catch (err) {
+    res.status(500).json({ badges: {}, error: err.message });
+  }
+});
+
+// ==========================================
+// 2. WEBSOCKET POR USUARIO Y EVENTSUB TWITCH
 // ==========================================
 const activeTwitchSockets = new Map();
 
@@ -241,7 +278,7 @@ function sendToUserClients(userKey, payload) {
   });
 }
 
-function ensureTwitchEventSub(twitchSession) {
+function connectTwitchEventSub(twitchSession) {
   const broadcasterId = twitchSession.id;
   if (activeTwitchSockets.has(broadcasterId)) return;
 
@@ -254,12 +291,28 @@ function ensureTwitchEventSub(twitchSession) {
 
     if (messageType === 'session_welcome') {
       const sessionId = msg.payload.session.id;
+
       const subscriptions = [
-        { type: 'channel.chat.message', version: '1', condition: { broadcaster_user_id: broadcasterId, user_id: broadcasterId } },
-        { type: 'channel.follow', version: '2', condition: { broadcaster_user_id: broadcasterId, moderator_user_id: broadcasterId } },
-        { type: 'channel.cheer', version: '1', condition: { broadcaster_user_id: broadcasterId } },
-        { type: 'channel.raid', version: '1', condition: { to_broadcaster_user_id: broadcasterId } },
-        { type: 'channel.channel_points_custom_reward_redemption.add', version: '1', condition: { broadcaster_user_id: broadcasterId } }
+        {
+          type: 'channel.follow',
+          version: '2',
+          condition: { broadcaster_user_id: broadcasterId, moderator_user_id: broadcasterId }
+        },
+        {
+          type: 'channel.cheer',
+          version: '1',
+          condition: { broadcaster_user_id: broadcasterId }
+        },
+        {
+          type: 'channel.raid',
+          version: '1',
+          condition: { to_broadcaster_user_id: broadcasterId }
+        },
+        {
+          type: 'channel.channel_points_custom_reward_redemption.add',
+          version: '1',
+          condition: { broadcaster_user_id: broadcasterId }
+        }
       ];
 
       for (const sub of subscriptions) {
@@ -281,20 +334,7 @@ function ensureTwitchEventSub(twitchSession) {
       const ev = msg.payload.event;
       const userKey = `tw_${broadcasterId}`;
 
-      if (subType === 'channel.chat.message') {
-        const badges = {};
-        (ev.badges || []).forEach(b => { badges[b.set_id] = b.id; });
-        sendToUserClients(userKey, {
-          type: 'chat',
-          platform: 'twitch',
-          messageId: ev.message_id,
-          userId: ev.chatter_user_id,
-          user: ev.chatter_user_name,
-          color: ev.color || '#a855f7',
-          text: ev.message.text,
-          badges
-        });
-      } else if (subType === 'channel.follow') {
+      if (subType === 'channel.follow') {
         sendToUserClients(userKey, {
           type: 'activity',
           platform: 'twitch',
@@ -338,7 +378,7 @@ wss.on('connection', (ws, req) => {
     const yt = req.session?.youtube;
     if (tw) {
       ws.userKey = `tw_${tw.id}`;
-      ensureTwitchEventSub(tw);
+      connectTwitchEventSub(tw);
     } else if (yt) {
       ws.userKey = `yt_${yt.id}`;
     }
@@ -346,45 +386,7 @@ wss.on('connection', (ws, req) => {
 });
 
 // ==========================================
-// 3. INSIGNIAS / EMBLEMAS DE TWITCH
-// ==========================================
-app.get('/api/badges', async (req, res) => {
-  const tw = req.session.twitch;
-  if (!tw) return res.json({ badges: {} });
-
-  try {
-    const headers = getTwitchHeaders(tw);
-    const [globalRes, channelRes] = await Promise.all([
-      fetch(`${TWITCH_HELIX_URL}/chat/badges/global`, { headers }),
-      fetch(`${TWITCH_HELIX_URL}/chat/badges?broadcaster_id=${tw.id}`, { headers })
-    ]);
-
-    const globalData = await globalRes.json();
-    const channelData = await channelRes.json();
-    const badgeMap = {};
-
-    (globalData.data || []).forEach(set => {
-      badgeMap[set.set_id] = {};
-      (set.versions || []).forEach(v => {
-        badgeMap[set.set_id][v.id] = { url: v.image_url_2x || v.image_url_1x, title: v.title || set.set_id };
-      });
-    });
-
-    (channelData.data || []).forEach(set => {
-      if (!badgeMap[set.set_id]) badgeMap[set.set_id] = {};
-      (set.versions || []).forEach(v => {
-        badgeMap[set.set_id][v.id] = { url: v.image_url_2x || v.image_url_1x, title: v.title || set.set_id };
-      });
-    });
-
-    res.json({ badges: badgeMap });
-  } catch (err) {
-    res.status(500).json({ badges: {}, error: err.message });
-  }
-});
-
-// ==========================================
-// 4. INICIAR, FORZAR Y CANCELAR RAID
+// 3. ENDPOINTS: INICIAR, FORZAR Y CANCELAR RAID
 // ==========================================
 app.post('/api/raid', async (req, res) => {
   const tw = req.session.twitch;
@@ -392,7 +394,9 @@ app.post('/api/raid', async (req, res) => {
 
   try {
     const targetUsername = (req.body.target || '').trim().toLowerCase();
-    if (!targetUsername) return res.status(400).json({ error: 'Escribe el nombre del canal destino.' });
+    if (!targetUsername) {
+      return res.status(400).json({ error: 'Escribe el nombre del canal destino.' });
+    }
 
     const headers = getTwitchHeaders(tw);
     const userRes = await fetch(`${TWITCH_HELIX_URL}/users?login=${encodeURIComponent(targetUsername)}`, { headers });
@@ -432,14 +436,18 @@ app.post('/api/raid/now', async (req, res) => {
 
   try {
     const targetUsername = (req.body.target || '').trim().toLowerCase();
-    if (!targetUsername) return res.status(400).json({ error: 'No se encontró el canal destino.' });
+    if (!targetUsername) {
+      return res.status(400).json({ error: 'No se encontró el canal destino.' });
+    }
 
     const headers = getTwitchHeaders(tw);
     const userRes = await fetch(`${TWITCH_HELIX_URL}/users?login=${encodeURIComponent(targetUsername)}`, { headers });
     const userData = await userRes.json();
     const toBroadcasterId = userData.data?.[0]?.id;
 
-    if (!toBroadcasterId) return res.status(404).json({ error: 'Canal destino no encontrado.' });
+    if (!toBroadcasterId) {
+      return res.status(404).json({ error: 'Canal destino no encontrado.' });
+    }
 
     const raidUrl = `${TWITCH_HELIX_URL}/raids?from_broadcaster_id=${tw.id}&to_broadcaster_id=${toBroadcasterId}`;
     const raidRes = await fetch(raidUrl, { method: 'POST', headers });
@@ -498,7 +506,7 @@ app.delete('/api/raid', async (req, res) => {
 // ==========================================
 const activeYtPollers = new Map();
 
-async function pollYouTubeUser(ytSession, userKey, nextPageToken = null) {
+async function pollYouTubeMessages(ytSession, userKey, nextPageToken = null) {
   if (!ytSession.liveChatId) return;
 
   try {
@@ -582,10 +590,10 @@ async function pollYouTubeUser(ytSession, userKey, nextPageToken = null) {
     }
 
     const waitMs = Math.max(data.pollingIntervalMillis || 5000, 5000);
-    const timer = setTimeout(() => pollYouTubeUser(ytSession, userKey, data.nextPageToken), waitMs);
+    const timer = setTimeout(() => pollYouTubeMessages(ytSession, userKey, data.nextPageToken), waitMs);
     activeYtPollers.set(ytSession.id, timer);
   } catch (err) {
-    const timer = setTimeout(() => pollYouTubeUser(ytSession, userKey, nextPageToken), 10000);
+    const timer = setTimeout(() => pollYouTubeMessages(ytSession, userKey, nextPageToken), 10000);
     activeYtPollers.set(ytSession.id, timer);
   }
 }
@@ -608,7 +616,7 @@ app.post('/api/youtube/connect', async (req, res) => {
     yt.liveChatId = liveChatId;
     const userKey = req.session.twitch ? `tw_${req.session.twitch.id}` : `yt_${yt.id}`;
     clearTimeout(activeYtPollers.get(yt.id));
-    pollYouTubeUser(yt, userKey);
+    pollYouTubeMessages(yt, userKey);
 
     sendToUserClients(userKey, { type: 'yt_status', connected: true });
     sendToUserClients(userKey, {
@@ -739,7 +747,7 @@ app.post('/api/chat/send', async (req, res) => {
 });
 
 // ==========================================
-// 8. MODERACIÓN RÁPIDA EN TWITCH
+// 8. MODERACIÓN RÁPIDA EN TWITCH (BORRAR / TIMEOUT / BAN)
 // ==========================================
 app.post('/api/mod/action', async (req, res) => {
   const tw = req.session.twitch;
