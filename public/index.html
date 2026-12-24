@@ -1370,8 +1370,6 @@
 
         if (!res.ok) {
           addActivity('twitch', 'Aviso al cancelar Raid', data.error || 'No había una raid activa en Twitch');
-        } else {
-          addActivity('twitch', 'Raid Cancelada', 'Se detuvo la raid correctamente');
         }
       } catch (err) {
         addActivity('twitch', 'Error de red', 'No se pudo contactar con el servidor para cancelar');
