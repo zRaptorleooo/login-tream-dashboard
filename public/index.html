@@ -1728,6 +1728,9 @@
     let alertSoundEnabled = localStorage.getItem('alert_sound_enabled') !== 'false';
     let currentActivityFilter = 'all';
 
+    let ttsQueue = [];
+    let isTtsSpeaking = false;
+
     function toggleTTS() {
       ttsEnabled = !ttsEnabled;
       const btn = document.getElementById('btnToggleTTS');
@@ -1736,9 +1739,41 @@
         btn.textContent = ttsEnabled ? '🔊 TTS' : '🔇 TTS';
       }
       if (!ttsEnabled && 'speechSynthesis' in window) {
+        ttsQueue = [];
+        isTtsSpeaking = false;
         window.speechSynthesis.cancel();
       } else if (ttsEnabled) {
         speakChatMessage('Sistema', 'Lectura por voz activada');
+      }
+    }
+
+    function processNextTts() {
+      if (!ttsEnabled || isTtsSpeaking || ttsQueue.length === 0) return;
+      if (!('speechSynthesis' in window)) return;
+
+      const nextPhrase = ttsQueue.shift();
+      isTtsSpeaking = true;
+
+      try {
+        window.speechSynthesis.resume();
+        const utter = new SpeechSynthesisUtterance(nextPhrase);
+        utter.lang = 'es-ES';
+        utter.volume = 1;
+        utter.rate = 1.05;
+
+        utter.onend = () => {
+          isTtsSpeaking = false;
+          processNextTts();
+        };
+        utter.onerror = () => {
+          isTtsSpeaking = false;
+          processNextTts();
+        };
+
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        isTtsSpeaking = false;
+        processNextTts();
       }
     }
 
@@ -1746,13 +1781,9 @@
       if (!ttsEnabled || !('speechSynthesis' in window)) return;
       const cleanText = text.replace(/https?:\/\/\S+/g, 'enlace').trim();
       if (!cleanText) return;
-      if (window.speechSynthesis.pending || window.speechSynthesis.speaking) {
-        if (window.speechSynthesis.pending) window.speechSynthesis.cancel();
-      }
-      const utter = new SpeechSynthesisUtterance(`${user} dice: ${cleanText}`);
-      utter.lang = 'es-ES';
-      utter.rate = 1.08;
-      window.speechSynthesis.speak(utter);
+
+      ttsQueue.push(`${user} dice: ${cleanText}`);
+      processNextTts();
     }
 
     function toggleAlertSound() {
