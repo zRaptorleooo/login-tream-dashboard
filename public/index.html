@@ -732,6 +732,46 @@
       background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%) !important;
       box-shadow: 0 0 16px rgba(255, 0, 51, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
     }
+    /* ================= TTS, SONIDOS, FILTROS Y LIMPIAR ================= */
+    .icon-tool-btn {
+      padding: 5px 8px !important;
+      font-size: 12px !important;
+      line-height: 1;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .icon-tool-btn.active-tool {
+      background: rgba(145, 70, 255, 0.25) !important;
+      border-color: rgba(168, 85, 247, 0.7) !important;
+      color: #f3e8ff !important;
+      box-shadow: 0 0 10px rgba(145, 70, 255, 0.35);
+    }
+    .activity-filters {
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px 2px;
+      flex-wrap: wrap;
+    }
+    .filter-chip {
+      padding: 4px 10px !important;
+      font-size: 11px !important;
+      font-weight: 600;
+      border-radius: 99px !important;
+      background: rgba(255, 255, 255, 0.04) !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      color: var(--text-secondary) !important;
+      box-shadow: none !important;
+    }
+    .filter-chip.active {
+      background: rgba(145, 70, 255, 0.24) !important;
+      border-color: rgba(168, 85, 247, 0.65) !important;
+      color: #f3e8ff !important;
+    }
+    .activity-card.filtered-out {
+      display: none !important;
+    }
 
   </style>
 </head>
@@ -858,6 +898,8 @@
           </span>
           <span class="section-title">Chat Multistream</span>
           <button class="btn-ghost btn-test-desktop" onclick="simulateEvents()">Probar</button>
+          <button class="btn-ghost icon-tool-btn has-tip" id="btnToggleTTS" data-tip="Activa o desactiva la lectura del chat por voz (TTS)" onclick="toggleTTS()">🔇 TTS</button>
+          <button class="btn-ghost icon-tool-btn has-tip" data-tip="Limpiar mensajes del chat" onclick="clearChatFeed()">🧹</button>
         </div>
 
         <div class="multi-platform-pill">
@@ -1510,6 +1552,21 @@
       } else if (lowerTitle.includes('canje')) {
         extraClass += ' highlight-cyan';
       }
+   let category = 'other';
+   let isMoney = false;
+   if (lowerTitle.includes('bit') || lowerTitle.includes('super chat') || lowerTitle.includes('sticker')) {
+     category = 'money';
+     isMoney = true;
+   } else if (lowerTitle.includes('sub') || lowerTitle.includes('suscrip') || lowerTitle.includes('follow') || lowerTitle.includes('miembro')) {
+     category = 'social';
+   }
+   div.dataset.category = category;
+   if (currentActivityFilter !== 'all' && category !== currentActivityFilter) {
+     div.classList.add('filtered-out');
+   }
+   if (!lowerTitle.includes('conectado') && !lowerTitle.includes('aviso')) {
+     playAlertChime(isMoney);
+   }
 
       div.className = `activity-card ${extraClass.trim()}`;
       div.innerHTML = `
@@ -1664,6 +1721,107 @@
       const svgNs = ['http:/', 'www.w3.org', '2000', 'svg'].join('/');
       const iconSvg = `<svg xmlns="${svgNs}" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#9146FF"/><stop offset="100%" stop-color="#FF0033"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#111118" stroke="url(#g)" stroke-width="4"/><path d="M35 10L16 35h15l-2 19 19-25H33l2-19z" fill="none" stroke="#e9d5ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
       document.getElementById('appFavicon').href = 'data:image/svg+xml,' + encodeURIComponent(iconSvg);
+    // ================= TTS, SONIDOS, FILTROS Y LIMPIAR =================
+    let ttsEnabled = false;
+    let alertSoundEnabled = localStorage.getItem('alert_sound_enabled') !== 'false';
+    let currentActivityFilter = 'all';
+
+    function toggleTTS() {
+      ttsEnabled = !ttsEnabled;
+      const btn = document.getElementById('btnToggleTTS');
+      if (btn) {
+        btn.classList.toggle('active-tool', ttsEnabled);
+        btn.textContent = ttsEnabled ? '🔊 TTS' : '🔇 TTS';
+      }
+      if (!ttsEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      } else if (ttsEnabled) {
+        speakChatMessage('Sistema', 'Lectura por voz activada');
+      }
+    }
+
+    function speakChatMessage(user, text) {
+      if (!ttsEnabled || !('speechSynthesis' in window)) return;
+      const cleanText = text.replace(/https?:\/\/\S+/g, 'enlace').trim();
+      if (!cleanText) return;
+      if (window.speechSynthesis.pending || window.speechSynthesis.speaking) {
+        if (window.speechSynthesis.pending) window.speechSynthesis.cancel();
+      }
+      const utter = new SpeechSynthesisUtterance(`${user} dice: ${cleanText}`);
+      utter.lang = 'es-ES';
+      utter.rate = 1.08;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function toggleAlertSound() {
+      alertSoundEnabled = !alertSoundEnabled;
+      localStorage.setItem('alert_sound_enabled', alertSoundEnabled);
+      const btn = document.getElementById('btnToggleAlertSound');
+      if (btn) {
+        btn.classList.toggle('active-tool', alertSoundEnabled);
+        btn.textContent = alertSoundEnabled ? '🔔' : '🔕';
+      }
+      if (alertSoundEnabled) playAlertChime(true);
+    }
+
+    function playAlertChime(isHighlight = false) {
+      if (!alertSoundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const notes = isHighlight ? [587.33, 880, 1174.66] : [523.25, 659.25];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.09 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function setActivityFilter(filter, chipBtn) {
+      currentActivityFilter = filter;
+      document.querySelectorAll('#activityFilters .filter-chip').forEach(b => b.classList.remove('active'));
+      if (chipBtn) chipBtn.classList.add('active');
+      document.querySelectorAll('#activityList .activity-card').forEach(item => {
+        const cat = item.dataset.category || 'other';
+        const show = filter === 'all' || cat === filter;
+        item.classList.toggle('filtered-out', !show);
+      });
+    }
+
+    function clearChatFeed() {
+      chatList.innerHTML = `
+        <div class="empty-state" id="chatEmptyState">
+          <div class="empty-state-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div class="empty-state-title">Chat limpiado</div>
+          <div class="empty-state-sub">Los nuevos mensajes aparecerán aquí.</div>
+        </div>
+      `;
+    }
+
+    function clearActivityFeed() {
+      activityList.innerHTML = `
+        <div class="empty-state activity" id="activityEmptyState">
+          <div class="empty-state-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </div>
+          <div class="empty-state-title">Historial limpiado</div>
+          <div class="empty-state-sub">Las nuevas alertas aparecerán aquí.</div>
+        </div>
+      `;
+    }
 
     window.addEventListener('DOMContentLoaded', async () => {
       const errParam = new URLSearchParams(window.location.search).get('auth_error');
