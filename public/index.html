@@ -444,23 +444,36 @@
   </div>
 
   <header>
-    <div class="control-group">
-      <button onclick="connectTwitch()">Conectar</button>
-      <div class="input-wrapper">
-        <span class="input-prefix">twitch.tv/</span>
-        <input type="text" id="channelInput" placeholder="canal" />
+    <div class="control-group" style="gap: 10px;">
+      <!-- Mitad Twitch -->
+      <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:0;">
+        <button onclick="connectTwitch()">Conectar</button>
+        <div class="input-wrapper">
+          <span class="input-prefix">twitch.tv/</span>
+          <input type="text" id="channelInput" placeholder="canal" />
+        </div>
+        <a href="/auth/twitch" id="linkTwitchBtn" class="btn-link btn-ghost" style="display:none;padding:8px 10px;font-size:12px;" title="Vincular Twitch">+ TW</a>
       </div>
-      <a href="/auth/twitch" id="linkTwitchBtn" class="btn-link btn-ghost" style="display:none;padding:8px 11px;font-size:12px;" title="Vincular cuenta de Twitch">+ Twitch</a>
-      <a href="/auth/google" id="linkYtBtn" class="btn-link btn-yt" style="display:none;padding:8px 11px;font-size:12px;" title="Vincular cuenta de YouTube">+ YT</a>
-    </div>
 
-    <div class="control-group right">
-      <div class="raid-row">
-        <button class="btn-yt" onclick="connectYouTube()" id="btnConnectYT">
+      <!-- Mitad YouTube -->
+      <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:0;">
+        <a href="/auth/google" id="linkYtBtn" class="btn-link btn-yt" style="display:none;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          Vincular YT
+        </a>
+        <button class="btn-yt" onclick="connectYouTube()" id="btnConnectYT" style="display:none;">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
           <span id="ytBtnLabel">Conectar YT</span>
         </button>
+        <div class="input-wrapper">
+          <span class="input-prefix">youtube.com</span>
+          <input type="text" id="ytChannelDisplay" placeholder="sin vincular" readonly style="cursor:default;color:var(--text-primary);" />
+        </div>
+      </div>
+    </div>
 
+    <div class="control-group right" style="flex:0.65;">
+      <div class="raid-row">
         <button class="btn-ghost btn-raid-toggle" onclick="toggleRaidBar()" id="btnToggleRaid">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
           Raid
@@ -481,7 +494,6 @@
       <button class="btn-ghost btn-test-mobile" onclick="simulateEvents()">Probar alertas y chat</button>
     </div>
   </header>
-
 
   <main id="mainContainer">
     <section class="panel chat-panel" id="chatPanel">
@@ -1272,8 +1284,10 @@
       const errParam = new URLSearchParams(window.location.search).get('auth_error');
       if (errParam) {
         const box = document.getElementById('loginErrorBox');
-        box.style.display = 'block';
-        box.textContent = 'Error de inicio de sesión: ' + errParam;
+        if (box) {
+          box.style.display = 'block';
+          box.textContent = 'Error de inicio de sesión: ' + errParam;
+        }
       }
 
       try {
@@ -1285,20 +1299,19 @@
         }
         document.getElementById('loginScreen').style.display = 'none';
 
-        if (!me.twitch) {
-          document.getElementById('linkTwitchBtn').style.display = 'inline-flex';
-        }
-        if (!me.twitch) {
-          document.getElementById('linkTwitchBtn').style.display = 'inline-flex';
-        }
-        if (me.youtube) {
-          document.getElementById('btnConnectYT').style.display = 'inline-flex';
-          document.getElementById('ytChannelDisplay').value = me.youtube.title || 'Conectado';
-        } else {
-          document.getElementById('linkYtBtn').style.display = 'inline-flex';
-          document.getElementById('ytChannelDisplay').value = '';
-        }
+        const linkTw = document.getElementById('linkTwitchBtn');
+        const linkYt = document.getElementById('linkYtBtn');
+        const btnYt = document.getElementById('btnConnectYT');
+        const ytInput = document.getElementById('ytChannelDisplay');
 
+        if (!me.twitch && linkTw) linkTw.style.display = 'inline-flex';
+        if (me.youtube) {
+          if (btnYt) btnYt.style.display = 'inline-flex';
+          if (ytInput) ytInput.value = me.youtube.title || 'Conectado';
+        } else {
+          if (linkYt) linkYt.style.display = 'inline-flex';
+          if (ytInput) ytInput.value = '';
+        }
 
         applySavedDesktopWidth();
         loadTwitchBadges();
@@ -1314,6 +1327,7 @@
         document.getElementById('loginScreen').style.display = 'flex';
       }
     });
+
   </script>
 </body>
 </html>
