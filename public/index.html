@@ -864,6 +864,17 @@
     .game-sug-item:hover { background: #24193d; }
     .stream-targets-row { display: flex; gap: 14px; font-size: 12px; color: var(--text-primary); align-items: center; }
     .stream-targets-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    /* ================= MODO COMPACTO EN CELULAR (OCULTAR HEADER) ================= */
+    @media (max-width: 899px) {
+      body.mobile-header-collapsed header {
+        padding: 5px 10px !important;
+        gap: 0 !important;
+      }
+      body.mobile-header-collapsed #platformsGroup,
+      body.mobile-header-collapsed header > .control-group.right {
+        display: none !important;
+      }
+    }
 
   </style>
 </head>
@@ -914,9 +925,10 @@
   </div>
 
     <header>
-    <!-- Fila 1 solo en móvil: Probar (izquierda) y Salir (derecha) -->
+    <!-- Fila 1 solo en móvil: Probar (izquierda), Ocultar (centro) y Salir (derecha) -->
     <div class="mobile-top-utility">
       <button class="btn-ghost" onclick="simulateEvents()" style="padding:5px 11px;font-size:11.5px;">Probar</button>
+      <button class="btn-ghost" id="btnToggleMobileHeader" onclick="toggleMobileHeader()" style="padding:5px 11px;font-size:11.5px;color:#c084fc;border-color:rgba(168,85,247,0.35);">▲ Ocultar</button>
       <button class="btn-ghost" onclick="logoutSession()" style="padding:5px 11px;font-size:11.5px;color:#fca5a5;">Salir</button>
     </div>
 
@@ -2148,6 +2160,21 @@
         btn.disabled = false;
         btn.textContent = 'Guardar cambios';
       }
+    }
+    // ================= OCULTAR / MOSTRAR BARRA SUPERIOR EN CELULAR =================
+    function toggleMobileHeader() {
+      const isCollapsed = document.body.classList.toggle('mobile-header-collapsed');
+      const btn = document.getElementById('btnToggleMobileHeader');
+      if (btn) {
+        btn.textContent = isCollapsed ? '▼ Mostrar controles' : '▲ Ocultar';
+      }
+      localStorage.setItem('mobile_header_collapsed', isCollapsed ? '1' : '0');
+    }
+
+    if (localStorage.getItem('mobile_header_collapsed') === '1') {
+      document.body.classList.add('mobile-header-collapsed');
+      const btnHdr = document.getElementById('btnToggleMobileHeader');
+      if (btnHdr) btnHdr.textContent = '▼ Mostrar controles';
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
