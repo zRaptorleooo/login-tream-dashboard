@@ -1731,6 +1731,33 @@
       }
     });
 
+    // ================= MANTENER PANTALLA ENCENDIDA EN CELULAR (WAKE LOCK) =================
+    let wakeLock = null;
+
+    async function requestScreenWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => {
+            wakeLock = null;
+          });
+        }
+      } catch (err) {}
+    }
+
+    // Activar al iniciar o al volver a abrir la pestaña
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && !wakeLock) {
+        requestScreenWakeLock();
+      }
+    });
+
+    // Activar también al primer toque en pantalla (requisito en algunos navegadores móviles)
+    document.addEventListener('touchstart', () => {
+      if (!wakeLock) requestScreenWakeLock();
+    }, { once: true });
+
+    requestScreenWakeLock();
 
   </script>
 </body>
