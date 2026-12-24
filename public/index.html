@@ -815,9 +815,10 @@
             <div class="raid-suggestions" id="raidSuggestions"></div>
           </div>
           <button onclick="startRaid()" id="btnSendRaid">Enviar</button>
-          <button class="btn-success" onclick="raidNow()" id="btnRaidNow" style="display:none;">Hacer Raid Ahora</button>
+          <a href="#" target="_blank" rel="noopener" class="btn-link btn-ghost" id="btnTwitchDash" style="display:none;padding:7px 10px;font-size:12px;" title="Abrir Stream Manager de Twitch para saltar ya">Panel TW ↗</a>
           <button class="btn-danger" onclick="cancelRaid()" id="btnCancelRaid" style="display:none;">Cancelar</button>
         </div>
+
 
         <button class="btn-ghost logout-desktop-only" id="btnLogout" onclick="logoutSession()" style="margin-left:auto;padding:7px 11px;font-size:12px;color:#fca5a5;">Salir</button>
       </div>
@@ -1045,62 +1046,22 @@
     function resetRaidButtons() {
       clearInterval(raidCountdownInterval);
       const btnSend = document.getElementById('btnSendRaid');
-      const btnNow = document.getElementById('btnRaidNow');
+      const btnDash = document.getElementById('btnTwitchDash');
       const btnCancel = document.getElementById('btnCancelRaid');
       btnSend.style.display = 'inline-flex';
       btnSend.disabled = false;
       btnSend.textContent = 'Enviar';
-      btnNow.style.display = 'none';
+      if (btnDash) btnDash.style.display = 'none';
       btnCancel.style.display = 'none';
       currentRaidTarget = '';
     }
-    let raidSearchTimer = null;
-    function searchRaidChannels(query) {
-      clearTimeout(raidSearchTimer);
-      raidSearchTimer = setTimeout(async () => {
-        const box = document.getElementById('raidSuggestions');
-        if (!box) return;
-        try {
-          const res = await fetch(`/api/raid/search?q=${encodeURIComponent(query.trim())}`);
-          const data = await res.json();
-          if (!data.channels || data.channels.length === 0) {
-            box.classList.remove('open');
-            return;
-          }
-          box.innerHTML = data.channels.map(ch => `
-            <div class="raid-sug-item" onclick="selectRaidTarget('${escapeHtml(ch.login)}')">
-              <img class="raid-sug-avatar" src="${ch.avatar}" alt="" />
-              <div class="raid-sug-info">
-                <div class="raid-sug-name">
-                  <span>${escapeHtml(ch.displayName)}</span>
-                  ${ch.isLive ? '<span class="live-pill">LIVE</span>' : ''}
-                </div>
-                <div class="raid-sug-game">${escapeHtml(ch.game || ch.login)}</div>
-              </div>
-            </div>
-          `).join('');
-          box.classList.add('open');
-        } catch (e) {}
-      }, 250);
-    }
-
-    function selectRaidTarget(login) {
-      document.getElementById('raidTargetInput').value = login;
-      document.getElementById('raidSuggestions').classList.remove('open');
-    }
-
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('.raid-input-box')) {
-        document.getElementById('raidSuggestions')?.classList.remove('open');
-      }
-    });
 
     async function startRaid() {
       const input = document.getElementById('raidTargetInput');
       const target = input.value.trim();
       if (!target) return;
       const btnSend = document.getElementById('btnSendRaid');
-      const btnNow = document.getElementById('btnRaidNow');
+      const btnDash = document.getElementById('btnTwitchDash');
       const btnCancel = document.getElementById('btnCancelRaid');
       btnSend.disabled = true;
       btnSend.textContent = 'Iniciando...';
@@ -1116,46 +1077,32 @@
           addActivity('twitch', 'Error al hacer Raid', data.error || 'No se pudo enviar');
           resetRaidButtons();
         } else {
-          currentRaidTarget = data.target || target;
+          currentRaidTarget = target.toLowerCase();
           input.value = '';
           btnCancel.style.display = 'inline-flex';
-          let secondsLeft = 10;
-          btnSend.textContent = `Espera ${secondsLeft}s...`;
+
+          const myLogin = (document.getElementById('channelInput')?.value || '').trim().toLowerCase();
+          if (btnDash && myLogin) {
+            const twDashBase = ['https:/', 'dashboard.twitch.tv', 'u'].join('/');
+            btnDash.href = `${twDashBase}/${encodeURIComponent(myLogin)}/stream-manager`;
+            btnDash.style.display = 'inline-flex';
+          }
+
+          let secondsLeft = 90;
+          btnSend.textContent = `Raid en ${secondsLeft}s`;
           clearInterval(raidCountdownInterval);
           raidCountdownInterval = setInterval(() => {
             secondsLeft--;
             if (secondsLeft > 0) {
-              btnSend.textContent = `Espera ${secondsLeft}s...`;
+              btnSend.textContent = `Raid en ${secondsLeft}s`;
             } else {
-              clearInterval(raidCountdownInterval);
-              btnSend.style.display = 'none';
-              btnNow.style.display = 'inline-flex';
+              addActivity('twitch', '¡Raid Completada!', `Espectadores enviados a ${data.target || currentRaidTarget}`);
+              resetRaidButtons();
             }
           }, 1000);
         }
       } catch (err) {
         addActivity('twitch', 'Error de red', 'No se pudo contactar con el servidor');
-        resetRaidButtons();
-      }
-    }
-
-    async function raidNow() {
-      const btnNow = document.getElementById('btnRaidNow');
-      btnNow.disabled = true;
-      btnNow.textContent = 'Enviando...';
-      try {
-        const res = await fetch('/api/raid/now', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ target: currentRaidTarget })
-        });
-        const data = await res.json();
-        if (!res.ok) addActivity('twitch', 'Aviso Raid Ahora', data.error || 'No se pudo ejecutar al instante');
-      } catch (err) {
-        addActivity('twitch', 'Error de red', 'No se pudo ejecutar la raid');
-      } finally {
-        btnNow.disabled = false;
-        btnNow.textContent = 'Hacer Raid Ahora';
         resetRaidButtons();
       }
     }
