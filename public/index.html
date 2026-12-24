@@ -449,41 +449,44 @@
       visibility: visible;
       transform: translateY(0);
     }
-       .mobile-top-utility {
+    .mobile-top-utility {
       display: flex;
       justify-content: space-between;
       align-items: center;
       width: 100%;
     }
     .logout-desktop-only { display: none; }
-    @media (min-width: 768px) {
+    @media (min-width: 900px) {
       .mobile-top-utility { display: none; }
       .logout-desktop-only { display: inline-flex; }
     }
 
-        @media (max-width: 767px) {
+    @media (max-width: 899px) {
       header {
-        display: flex;
-        flex-direction: column;
+        display: flex !important;
+        flex-direction: column !important;
         padding: 8px 10px;
         gap: 7px;
       }
       .mobile-top-utility { order: 1; }
-      header > .control-group:first-of-type {
+      #platformsGroup {
         order: 2;
-        display: flex;
+        display: flex !important;
         flex-direction: column !important;
-        align-items: stretch;
-        gap: 7px;
-        width: 100%;
+        align-items: stretch !important;
+        gap: 7px !important;
+        width: 100% !important;
       }
-      header > .control-group:first-of-type > div {
-        width: 100%;
+      #platformsGroup > div {
+        width: 100% !important;
+        flex: none !important;
       }
       header > .control-group.right {
         order: 3;
-        width: 100%;
+        width: 100% !important;
         flex: none !important;
+        border-left: none !important;
+        padding-left: 0 !important;
       }
       header button, header a.btn-link {
         padding: 7px 10px;
@@ -491,8 +494,8 @@
       }
       header input { padding: 6px 8px; font-size: 13px; }
       .raid-row {
-        display: flex;
-        flex-wrap: nowrap;
+        display: flex !important;
+        flex-wrap: nowrap !important;
         align-items: center;
         gap: 6px;
         width: 100%;
