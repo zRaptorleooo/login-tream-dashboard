@@ -815,7 +815,6 @@
             <div class="raid-suggestions" id="raidSuggestions"></div>
           </div>
           <button onclick="startRaid()" id="btnSendRaid">Enviar</button>
-          <a href="#" target="_blank" rel="noopener" class="btn-link btn-ghost" id="btnTwitchDash" style="display:none;padding:7px 10px;font-size:12px;" title="Abrir Stream Manager de Twitch para saltar ya">Panel TW ↗</a>
           <button class="btn-danger" onclick="cancelRaid()" id="btnCancelRaid" style="display:none;">Cancelar</button>
         </div>
 
@@ -1046,22 +1045,60 @@
     function resetRaidButtons() {
       clearInterval(raidCountdownInterval);
       const btnSend = document.getElementById('btnSendRaid');
-      const btnDash = document.getElementById('btnTwitchDash');
       const btnCancel = document.getElementById('btnCancelRaid');
       btnSend.style.display = 'inline-flex';
       btnSend.disabled = false;
       btnSend.textContent = 'Enviar';
-      if (btnDash) btnDash.style.display = 'none';
       btnCancel.style.display = 'none';
       currentRaidTarget = '';
     }
+
+    let raidSearchTimer = null;
+    function searchRaidChannels(query) {
+      clearTimeout(raidSearchTimer);
+      raidSearchTimer = setTimeout(async () => {
+        const box = document.getElementById('raidSuggestions');
+        if (!box) return;
+        try {
+          const res = await fetch(`/api/raid/search?q=${encodeURIComponent(query.trim())}`);
+          const data = await res.json();
+          if (!data.channels || data.channels.length === 0) {
+            box.classList.remove('open');
+            return;
+          }
+          box.innerHTML = data.channels.map(ch => `
+            <div class="raid-sug-item" onclick="selectRaidTarget('${escapeHtml(ch.login)}')">
+              <img class="raid-sug-avatar" src="${ch.avatar}" alt="" />
+              <div class="raid-sug-info">
+                <div class="raid-sug-name">
+                  <span>${escapeHtml(ch.displayName)}</span>
+                  ${ch.isLive ? '<span class="live-pill">LIVE</span>' : ''}
+                </div>
+                <div class="raid-sug-game">${escapeHtml(ch.game || ch.login)}</div>
+              </div>
+            </div>
+          `).join('');
+          box.classList.add('open');
+        } catch (e) {}
+      }, 250);
+    }
+
+    function selectRaidTarget(login) {
+      document.getElementById('raidTargetInput').value = login;
+      document.getElementById('raidSuggestions').classList.remove('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.raid-input-box')) {
+        document.getElementById('raidSuggestions')?.classList.remove('open');
+      }
+    });
 
     async function startRaid() {
       const input = document.getElementById('raidTargetInput');
       const target = input.value.trim();
       if (!target) return;
       const btnSend = document.getElementById('btnSendRaid');
-      const btnDash = document.getElementById('btnTwitchDash');
       const btnCancel = document.getElementById('btnCancelRaid');
       btnSend.disabled = true;
       btnSend.textContent = 'Iniciando...';
@@ -1081,13 +1118,6 @@
           input.value = '';
           btnCancel.style.display = 'inline-flex';
 
-          const myLogin = (document.getElementById('channelInput')?.value || '').trim().toLowerCase();
-          if (btnDash && myLogin) {
-            const twDashBase = ['https:/', 'dashboard.twitch.tv', 'u'].join('/');
-            btnDash.href = `${twDashBase}/${encodeURIComponent(myLogin)}/stream-manager`;
-            btnDash.style.display = 'inline-flex';
-          }
-
           let secondsLeft = 90;
           btnSend.textContent = `Raid en ${secondsLeft}s`;
           clearInterval(raidCountdownInterval);
@@ -1103,18 +1133,6 @@
         }
       } catch (err) {
         addActivity('twitch', 'Error de red', 'No se pudo contactar con el servidor');
-        resetRaidButtons();
-      }
-    }
-
-    async function cancelRaid() {
-      try {
-        const res = await fetch('/api/raid', { method: 'DELETE' });
-        const data = await res.json();
-        if (!res.ok) addActivity('twitch', 'Aviso Raid', data.error || 'No hay raid activa');
-      } catch (err) {
-        addActivity('twitch', 'Error de red', 'No se pudo cancelar la raid');
-      } finally {
         resetRaidButtons();
       }
     }
