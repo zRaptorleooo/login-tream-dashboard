@@ -461,15 +461,29 @@
       .logout-desktop-only { display: inline-flex; }
     }
 
-    @media (max-width: 767px) {
-      header { padding: 8px 10px; gap: 7px; }
-      header > .control-group:first-child {
+        @media (max-width: 767px) {
+      header {
+        display: flex;
         flex-direction: column;
-        align-items: stretch;
+        padding: 8px 10px;
         gap: 7px;
       }
-      header > .control-group:first-child > div {
+      .mobile-top-utility { order: 1; }
+      header > .control-group:first-of-type {
+        order: 2;
+        display: flex;
+        flex-direction: column !important;
+        align-items: stretch;
+        gap: 7px;
         width: 100%;
+      }
+      header > .control-group:first-of-type > div {
+        width: 100%;
+      }
+      header > .control-group.right {
+        order: 3;
+        width: 100%;
+        flex: none !important;
       }
       header button, header a.btn-link {
         padding: 7px 10px;
