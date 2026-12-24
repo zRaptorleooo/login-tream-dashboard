@@ -35,14 +35,14 @@
       overflow: hidden;
     }
 
-    /* ================= PANTALLA DE LOGIN INTEGRADA ================= */
+    /* ================= PANTALLA DE LOGIN MEJORADA ================= */
     #loginScreen {
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(circle at 20% 15%, rgba(145, 70, 255, 0.18) 0%, transparent 45%),
-        radial-gradient(circle at 80% 85%, rgba(255, 0, 51, 0.14) 0%, transparent 45%),
-        var(--bg-base);
+        radial-gradient(circle at 18% 20%, rgba(145, 70, 255, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(255, 0, 51, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(20, 20, 30, 0.9) 0%, var(--bg-base) 100%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -50,25 +50,49 @@
       z-index: 9999;
     }
     .login-card {
-      background: linear-gradient(160deg, #16161f 0%, #0f0f15 100%);
-      border: 1px solid var(--border-light);
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75), 0 0 30px rgba(145, 70, 255, 0.18);
-      border-radius: 16px;
-      padding: 32px 26px;
+      background: linear-gradient(165deg, rgba(24, 24, 34, 0.92) 0%, rgba(13, 13, 19, 0.96) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(168, 85, 247, 0.38);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.8),
+        0 0 40px rgba(145, 70, 255, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 34px 26px 28px;
       width: 100%;
-      max-width: 400px;
+      max-width: 410px;
       text-align: center;
-      animation: fadeIn 0.25s ease;
+      animation: fadeIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .login-logo-badge {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(145, 70, 255, 0.35) 0%, rgba(255, 0, 51, 0.28) 100%);
+      border: 1px solid rgba(192, 132, 252, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f3e8ff;
+      box-shadow: 0 0 24px rgba(145, 70, 255, 0.35);
     }
     .login-card h1 {
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 800;
-      background: linear-gradient(90deg, #d8b4fe, #ff8598);
+      letter-spacing: -0.3px;
+      background: linear-gradient(90deg, #e9d5ff 0%, #ffffff 50%, #ff9aa8 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
-    .login-card p { color: var(--text-secondary); font-size: 13px; margin-bottom: 22px; line-height: 1.45; }
+    .login-card p {
+      color: var(--text-secondary);
+      font-size: 13px;
+      margin-bottom: 22px;
+      line-height: 1.45;
+    }
     .login-error-box {
       background: rgba(239, 68, 68, 0.16);
       border: 1px solid rgba(239, 68, 68, 0.45);
@@ -87,20 +111,83 @@
       width: 100%;
       padding: 12px 16px;
       margin-bottom: 10px;
-      border-radius: 9px;
+      border-radius: 11px;
       font-size: 14px;
       font-weight: 700;
       text-decoration: none;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      transition: transform 0.15s, filter 0.15s;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
     }
-    .login-btn:hover:not(.disabled) { transform: translateY(-1px); filter: brightness(1.12); }
-    .login-btn.twitch { background: linear-gradient(135deg, #9146FF 0%, #6d28d9 100%); color: #fff; box-shadow: 0 4px 16px rgba(145, 70, 255, 0.35); }
-    .login-btn.youtube { background: linear-gradient(135deg, #FF0033 0%, #b91c1c 100%); color: #fff; box-shadow: 0 4px 16px rgba(255, 0, 51, 0.3); }
-    .login-btn.kick { background: rgba(83, 252, 24, 0.08); color: #53FC18; border-color: rgba(83, 252, 24, 0.25); }
-    .login-btn.tiktok { background: rgba(255, 255, 255, 0.04); color: #e4e4e7; border-color: var(--border-light); }
-    .login-btn.disabled { opacity: 0.55; cursor: not-allowed; justify-content: space-between; }
-    .soon-pill { font-size: 10.5px; background: rgba(255, 255, 255, 0.1); padding: 2px 8px; border-radius: 99px; color: var(--text-secondary); }
+    .login-btn:hover:not(.disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+    }
+    .login-btn.twitch {
+      background: linear-gradient(135deg, #9146FF 0%, #6d28d9 100%);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(145, 70, 255, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .login-btn.youtube {
+      background: linear-gradient(135deg, #FF0033 0%, #be123c 100%);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(255, 0, 51, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .login-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #71717a;
+    }
+    .login-divider::before, .login-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .login-btn.kick {
+      background: rgba(83, 252, 24, 0.06);
+      color: #53FC18;
+      border-color: rgba(83, 252, 24, 0.22);
+      box-shadow: none;
+    }
+    .login-btn.tiktok {
+      background: rgba(255, 255, 255, 0.03);
+      color: #e4e4e7;
+      border-color: rgba(255, 255, 255, 0.1);
+      box-shadow: none;
+    }
+    .login-btn.disabled {
+      opacity: 0.58;
+      cursor: not-allowed;
+      justify-content: space-between;
+    }
+    .login-btn-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .soon-pill {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 3px 8px;
+      border-radius: 99px;
+      color: var(--text-secondary);
+    }
+    .login-footer-note {
+      margin-top: 14px;
+      font-size: 11px;
+      color: #71717a;
+    }
 
     header {
       background: linear-gradient(135deg, rgba(145, 70, 255, 0.14) 0%, #131319 45%, rgba(255, 0, 51, 0.10) 100%);
@@ -602,21 +689,44 @@
   <!-- PANTALLA DE INICIO DE SESIÓN -->
   <div id="loginScreen">
     <div class="login-card">
+      <div class="login-logo-badge">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+        </svg>
+      </div>
       <h1>Stream Deck Pro</h1>
-      <p>Inicia sesión con Twitch o YouTube para entrar a tu panel multistream en vivo.</p>
+      <p>Conecta tu cuenta principal para gestionar chat, alertas, emotes y raids en tiempo real.</p>
       <div id="loginErrorBox" class="login-error-box"></div>
 
-      <a href="/auth/twitch" class="login-btn twitch">Iniciar sesión con Twitch</a>
-      <a href="/auth/google" class="login-btn youtube">Iniciar sesión con YouTube</a>
+      <a href="/auth/twitch" class="login-btn twitch">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>
+        <span>Continuar con Twitch</span>
+      </a>
+
+      <a href="/auth/google" class="login-btn youtube">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        <span>Continuar con YouTube</span>
+      </a>
+
+      <div class="login-divider">Otras plataformas</div>
 
       <div class="login-btn kick disabled">
-        <span>Kick</span>
+        <span class="login-btn-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h6v7l6-7h6l-7 8 7 10h-6l-6-8v8H3V3z"/></svg>
+          <span>Kick</span>
+        </span>
         <span class="soon-pill">Próximamente</span>
       </div>
+
       <div class="login-btn tiktok disabled">
-        <span>TikTok Live</span>
+        <span class="login-btn-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+          <span>TikTok Live</span>
+        </span>
         <span class="soon-pill">Próximamente</span>
       </div>
+
+      <div class="login-footer-note">Conexión oficial OAuth2 · Podrás vincular ambas cuentas dentro</div>
     </div>
   </div>
 
