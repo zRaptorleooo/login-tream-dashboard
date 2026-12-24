@@ -1016,6 +1016,40 @@
         display: none !important;
       }
     }
+    /* ================= ANIMACIONES VISUALES DE PORTADA ================= */
+    @keyframes floatArrow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(4px); }
+    }
+    .scroll-arrow-bounce {
+      display: inline-block;
+      animation: floatArrow 1.6s ease-in-out infinite;
+    }
+    .landing-showcase, .feature-mini-card, .landing-bottom-cta {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.25s ease,
+                  box-shadow 0.25s ease;
+    }
+    .landing-showcase.is-visible,
+    .feature-mini-card.is-visible,
+    .landing-bottom-cta.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .landing-showcase:hover, .feature-mini-card:hover {
+      border-color: rgba(168, 85, 247, 0.48);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.78), 0 0 24px rgba(145, 70, 255, 0.14);
+    }
+    .mockup-window {
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+    .landing-showcase:hover .mockup-window {
+      transform: translateY(-3px);
+      border-color: rgba(192, 132, 252, 0.6);
+    }
 
   </style>
 </head>
@@ -1065,7 +1099,9 @@
         <div class="login-footer-note">Conexión oficial OAuth2 · Cada usuario tiene su propio panel privado</div>
       </div>
 
-      <a href="#comoFunciona" class="scroll-hint-btn">↓ Mira cómo funciona por dentro</a>
+    <a href="#comoFunciona" onclick="scrollToLandingSection('comoFunciona'); return false;" class="scroll-hint-btn">
+      <span class="scroll-arrow-bounce">↓</span> Mira cómo funciona por dentro
+    </a>
     </div>
 
     <!-- SECCIONES EXPLICATIVAS AL BAJAR -->
@@ -1232,7 +1268,9 @@
       <div class="landing-bottom-cta">
         <h3>¿Listo para tu próximo directo?</h3>
         <p>Conecta tu cuenta de Twitch o YouTube en segundos y empieza a usarlo gratis.</p>
-        <a href="#loginTopAnchor" class="scroll-hint-btn">↑ Subir para iniciar sesión</a>
+      <a href="#loginTopAnchor" onclick="scrollToLandingSection('loginTopAnchor'); return false;" class="scroll-hint-btn">
+        ↑ Subir para iniciar sesión
+      </a>
       </div>
     </div>
   </div>
@@ -2514,6 +2552,39 @@
       const btnHdr = document.getElementById('btnToggleMobileHeader');
       if (btnHdr) btnHdr.textContent = '▼ Mostrar controles';
     }
+        // ================= SCROLL FLUIDO Y ANIMACIONES DE PORTADA =================
+    function scrollToLandingSection(targetId) {
+      const container = document.getElementById('loginScreen');
+      const target = document.getElementById(targetId);
+      if (!container || !target) return;
+
+      const targetTop = target.offsetTop - 24;
+      container.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: 'smooth'
+      });
+    }
+
+    (function initLandingReveal() {
+      const loginContainer = document.getElementById('loginScreen');
+      const elements = document.querySelectorAll('.landing-showcase, .feature-mini-card, .landing-bottom-cta');
+      if (!loginContainer || !elements.length) return;
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { root: loginContainer, threshold: 0.12 });
+
+        elements.forEach(el => observer.observe(el));
+      } else {
+        elements.forEach(el => el.classList.add('is-visible'));
+      }
+    })();
 
     window.addEventListener('DOMContentLoaded', async () => {
       const errParam = new URLSearchParams(window.location.search).get('auth_error');
