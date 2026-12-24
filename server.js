@@ -84,7 +84,8 @@ app.get('/auth/twitch', (req, res) => {
     'channel:read:redemptions',
     'channel:manage:raids',
     'moderator:manage:chat_messages',
-    'moderator:manage:banned_users'
+    'moderator:manage:banned_users',
+    'channel:manage:broadcast'
   ].join(' ');
 
 
@@ -154,11 +155,12 @@ app.get('/auth/google', (req, res) => {
   if (!clientId) return res.status(500).send('Falta configurar GOOGLE_CLIENT_ID en Render.');
 
   const redirectUri = `${getBaseUrl(req)}/auth/google/callback`;
+  const ytFullScope = ['https:/', 'googleapis.com', 'auth', 'youtube'].join('/');
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: redirectUri,
     response_type: 'code',
-    scope: YT_SCOPE,
+    scope: `${YT_SCOPE} ${ytFullScope}`,
     access_type: 'offline',
     prompt: 'consent'
   });
@@ -440,6 +442,144 @@ app.get('/api/raid/search', async (req, res) => {
     res.json({ channels });
   } catch (err) {
     res.json({ channels: [] });
+  }
+});
+// ==========================================
+// ESTADO / DURACIÓN DEL DIRECTO (TWITCH Y YOUTUBE)
+// ==========================================
+app.get('/api/stream/status', async (req, res) => {
+  const tw = req.session.twitch;
+  const yt = req.session.youtube;
+  let startedAt = null;
+  let platform = null;
+  let title = '';
+  let gameName = '';
+
+  try {
+    if (tw) {
+      const headers = getTwitchHeaders(tw);
+      const [sRes, cRes] = await Promise.all([
+        fetch(`${TWITCH_HELIX_URL}/streams?user_id=${tw.id}`, { headers }),
+        fetch(`${TWITCH_HELIX_URL}/channels?broadcaster_id=${tw.id}`, { headers })
+      ]);
+      const sData = await sRes.json();
+      const cData = await cRes.json();
+      if (cData.data && cData.data[0]) {
+        title = cData.data[0].title || '';
+        gameName = cData.data[0].game_name || '';
+      }
+      if (sData.data && sData.data[0]) {
+        startedAt = sData.data[0].started_at;
+        platform = 'twitch';
+      }
+    }
+
+    if (!startedAt && yt && yt.accessToken) {
+      const ytBase = ['https:/', 'googleapis.com', 'youtube', 'v3'].join('/');
+      const bRes = await fetch(`${ytBase}/liveBroadcasts?part=snippet,status&broadcastStatus=active&broadcastType=all`, {
+        headers: { Authorization: `Bearer ${yt.accessToken}` }
+      });
+      if (bRes.ok) {
+        const bData = await bRes.json();
+        const active = (bData.items || [])[0];
+        if (active && active.snippet?.actualStartTime) {
+          startedAt = active.snippet.actualStartTime;
+          platform = 'youtube';
+          if (!title) title = active.snippet.title || '';
+        }
+      }
+    }
+
+    res.json({ isLive: !!startedAt, startedAt, platform, title, gameName });
+  } catch (err) {
+    res.json({ isLive: false, startedAt: null, title, gameName });
+  }
+});
+
+// ==========================================
+// BUSCADOR DE CATEGORÍAS / JUEGOS EN TWITCH
+// ==========================================
+app.get('/api/stream/games', async (req, res) => {
+  const tw = req.session.twitch;
+  const q = (req.query.q || '').trim();
+  if (!tw || !q) return res.json({ games: [] });
+
+  try {
+    const r = await fetch(`${TWITCH_HELIX_URL}/search/categories?query=${encodeURIComponent(q)}&first=6`, {
+      headers: getTwitchHeaders(tw)
+    });
+    const d = await r.json();
+    const games = (d.data || []).map(g => ({
+      id: g.id,
+      name: g.name,
+      boxArt: (g.box_art_url || '').replace('{width}', '52').replace('{height}', '72')
+    }));
+    res.json({ games });
+  } catch (err) {
+    res.json({ games: [] });
+  }
+});
+
+// ==========================================
+// ACTUALIZAR TÍTULO Y CATEGORÍA (TWITCH Y YOUTUBE)
+// ==========================================
+app.post('/api/stream/update', async (req, res) => {
+  const { title, gameId, updateTwitch, updateYouTube } = req.body || {};
+  const tw = req.session.twitch;
+  const yt = req.session.youtube;
+  const results = [];
+
+  try {
+    if (updateTwitch && tw) {
+      const body = {};
+      if (title && title.trim()) body.title = title.trim();
+      if (gameId) body.game_id = gameId;
+      const r = await fetch(`${TWITCH_HELIX_URL}/channels?broadcaster_id=${tw.id}`, {
+        method: 'PATCH',
+        headers: getTwitchHeaders(tw),
+        body: JSON.stringify(body)
+      });
+      if (!r.ok) {
+        const err = await r.json().catch(() => ({}));
+        return res.status(r.status).json({ error: err.message || 'Error en Twitch (cierra sesión y vuelve a entrar para dar permisos).' });
+      }
+      results.push('Twitch');
+    }
+
+    if (updateYouTube && yt && yt.accessToken && title && title.trim()) {
+      const ytBase = ['https:/', 'googleapis.com', 'youtube', 'v3'].join('/');
+      const listRes = await fetch(`${ytBase}/liveBroadcasts?part=snippet&broadcastStatus=all&maxResults=5`, {
+        headers: { Authorization: `Bearer ${yt.accessToken}` }
+      });
+      const listData = await listRes.json();
+      const targetBroadcast = (listData.items || []).find(b => b.status?.lifeCycleStatus === 'live' || b.status?.lifeCycleStatus === 'ready' || b.status?.lifeCycleStatus === 'created') || (listData.items || [])[0];
+      if (!targetBroadcast) {
+        return res.status(404).json({ error: 'No se encontró una transmisión activa o programada en YouTube.' });
+      }
+      const updRes = await fetch(`${ytBase}/liveBroadcasts?part=snippet`, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${yt.accessToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          id: targetBroadcast.id,
+          snippet: {
+            title: title.trim(),
+            scheduledStartTime: targetBroadcast.snippet.scheduledStartTime
+          }
+        })
+      });
+      if (!updRes.ok) {
+        const err = await updRes.json().catch(() => ({}));
+        return res.status(updRes.status).json({ error: err.error?.message || 'Error al actualizar YouTube (vuelve a vincular YouTube).' });
+      }
+      results.push('YouTube');
+    }
+
+    res.json({ ok: true, updated: results });
+  } catch (err) {
+    res.status(500).json({ error: 'Error interno al actualizar el stream.' });
   }
 });
 
