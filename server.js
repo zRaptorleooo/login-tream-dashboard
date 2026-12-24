@@ -424,16 +424,19 @@ app.get('/api/raid/search', async (req, res) => {
       return res.json({ channels });
     }
 
-    // Si escribió letras, buscar canales en Twitch
-    const searchRes = await fetch(`${TWITCH_HELIX_URL}/search/channels?query=${encodeURIComponent(q)}&first=6`, { headers });
+    // Si escribió letras, buscar canales en Twitch (pidiendo más resultados para priorizar los LIVE)
+    const searchRes = await fetch(`${TWITCH_HELIX_URL}/search/channels?query=${encodeURIComponent(q)}&first=15`, { headers });
     const searchData = await searchRes.json();
-    const channels = (searchData.data || []).map(c => ({
-      login: c.broadcaster_login,
-      displayName: c.display_name,
-      avatar: c.thumbnail_url || '',
-      isLive: !!c.is_live,
-      game: c.game_name || ''
-    }));
+    const channels = (searchData.data || [])
+      .map(c => ({
+        login: c.broadcaster_login,
+        displayName: c.display_name,
+        avatar: c.thumbnail_url || '',
+        isLive: !!c.is_live,
+        game: c.game_name || ''
+      }))
+      .sort((a, b) => Number(b.isLive) - Number(a.isLive))
+      .slice(0, 6);
     res.json({ channels });
   } catch (err) {
     res.json({ channels: [] });
