@@ -1361,6 +1361,40 @@
     #loginScreen .scroll-hint-btn {
       animation: heroItemStagger 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
     }
+    /* ================= ANIMACIÓN DE ENTRADA FLUIDA DEL PANEL PRINCIPAL ================= */
+    @keyframes headerSlideDown {
+      0% {
+        opacity: 0;
+        transform: translateY(-18px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes panelRevealUp {
+      0% {
+        opacity: 0;
+        transform: translateY(22px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    body:not(.logged-out) header {
+      animation: headerSlideDown 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    body:not(.logged-out) .chat-panel {
+      animation: panelRevealUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+    }
+
+    body:not(.logged-out) .activity-panel {
+      animation: panelRevealUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+    }
 
   </style>
 </head>
