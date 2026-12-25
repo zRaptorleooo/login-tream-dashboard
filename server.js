@@ -303,7 +303,7 @@ app.get('/auth/kick/callback', async (req, res) => {
       return res.redirect('/?auth_error=kick_token_error');
     }
 
-   const kickTokenUrl = ['https:/', 'kick.com', 'oauth', 'token'].join('/');
+    const kickApiBase = ['https:/', 'kick.com', 'public', 'v1'].join('/');
     const userRes = await fetch(`${kickApiBase}/users`, {
       headers: { Authorization: `Bearer ${tokenData.access_token}` }
     });
