@@ -70,11 +70,75 @@ app.get('/tiktok-developers-site-verification=GPN5BHNhwlxuOa62jjsuNzDlOJZz5KxW.t
   res.type('text/plain').send('tiktok-developers-site-verification=GPN5BHNhwlxuOa62jjsuNzDlOJZz5KxW');
 });
 app.get('/terms', (req, res) => {
-  res.send('<h1>Términos de Servicio - Stream Deck Pro</h1><p>Herramienta gratuita de lectura de chat y alertas en vivo para creadores de contenido.</p>');
+  res.send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Service - Stream Deck Pro</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0a0a0f; color: #e4e4e7; line-height: 1.65; max-width: 820px; margin: 40px auto; padding: 24px; }
+    h1, h2 { color: #c084fc; }
+    .card { background: #14141d; border: 1px solid rgba(168,85,247,0.3); border-radius: 14px; padding: 28px; }
+    a { color: #25F4EE; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Terms of Service — Stream Deck Pro</h1>
+    <p><strong>Last Updated:</strong> December 25, 2026</p>
+    <p>Welcome to <strong>Stream Deck Pro</strong> ("the Service"), accessible at <code>https://onrender.com</code>. By accessing or using our multistream dashboard, you agree to be bound by these Terms of Service.</p>
+    <h2>1. Description of Service</h2>
+    <p>Stream Deck Pro provides live content creators with a unified browser-based dashboard to view real-time chat messages, alerts, and stream activity across supported platforms including Twitch, YouTube, Kick, and TikTok.</p>
+    <h2>2. User Accounts and Third-Party Authorization</h2>
+    <p>To connect your streaming accounts, you authenticate directly through official OAuth2 authorization flows provided by each platform (such as TikTok Login Kit). You remain responsible for maintaining the security of your third-party accounts and complying with each platform's respective terms and community guidelines.</p>
+    <h2>3. Acceptable Use</h2>
+    <p>You agree not to misuse the Service, attempt unauthorized access to other users' sessions, or use the dashboard for automated spam, harassment, or unlawful activities.</p>
+    <h2>4. Intellectual Property</h2>
+    <p>All trademarks, logos, and brand names (including Twitch, YouTube, Kick, and TikTok) belong to their respective owners. Stream Deck Pro is an independent creator tool.</p>
+    <h2>5. Disclaimer and Limitation of Liability</h2>
+    <p>The Service is provided "as is" without warranties of any kind. We are not liable for temporary interruptions caused by third-party streaming APIs or network outages.</p>
+    <h2>6. Contact</h2>
+    <p>For support or legal inquiries, please visit <a href="/">Stream Deck Pro Home</a> or review our <a href="/privacy">Privacy Policy</a>.</p>
+  </div>
+</body>
+</html>`);
 });
+
 app.get('/privacy', (req, res) => {
-  res.send('<h1>Política de Privacidad - Stream Deck Pro</h1><p>Solo utilizamos tu sesión OAuth para mostrar tu chat y alertas en tiempo real. No almacenamos ni compartimos datos personales.</p>');
+  res.send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy - Stream Deck Pro</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0a0a0f; color: #e4e4e7; line-height: 1.65; max-width: 820px; margin: 40px auto; padding: 24px; }
+    h1, h2 { color: #c084fc; }
+    .card { background: #14141d; border: 1px solid rgba(168,85,247,0.3); border-radius: 14px; padding: 28px; }
+    a { color: #25F4EE; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Privacy Policy — Stream Deck Pro</h1>
+    <p><strong>Last Updated:</strong> December 25, 2026</p>
+    <p>This Privacy Policy explains how <strong>Stream Deck Pro</strong> collects, uses, and protects your information when you use our web application at <code>https://onrender.com</code>.</p>
+    <h2>1. Information We Collect</h2>
+    <p>When you sign in via official OAuth2 providers (including TikTok Login Kit with the <code>user.info.basic</code> scope), we receive only basic public profile data authorized by you, such as your user ID, username/display name, and profile avatar URL.</p>
+    <h2>2. How We Use Your Information</h2>
+    <p>We use your authorized session data strictly to display your profile identity on your private multistream dashboard and connect to your live stream chat and event feeds in real time. We never sell, rent, or trade your personal information to third parties.</p>
+    <h2>3. Data Storage and Security</h2>
+    <p>Authentication tokens are stored exclusively in encrypted server-side HTTP-only sessions used to maintain your active dashboard connection. All traffic is encrypted via HTTPS.</p>
+    <h2>4. Data Retention and Revocation</h2>
+    <p>You may log out at any time using the "Salir" (Log Out) button on the dashboard, which immediately destroys your active session. You can also revoke Stream Deck Pro's access at any time from your TikTok, Twitch, YouTube, or Kick account security settings.</p>
+    <h2>5. Contact Us</h2>
+    <p>If you have questions about this Privacy Policy or data deletion, return to <a href="/">Stream Deck Pro</a> or read our <a href="/terms">Terms of Service</a>.</p>
+  </div>
+</body>
+</html>`);
 });
+
 app.get('/tiktokrsRcWgGONp9Rd1gI4lBI0P7cs4nTw7bm.txt', (req, res) => {
   res.type('text/plain').send('tiktok-developers-site-verification=GPN5BHNhwlxuOa62jjsuNzDlOJZz5KxW');
 });
