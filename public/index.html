@@ -1214,6 +1214,97 @@
       font-weight: 700 !important;
       font-size: 12.5px !important;
     }
+    /* ================= PAQUETE NEÓN & DEGRADADOS STUDIO ================= */
+    /* 1. Filo neón degradado en header y paneles */
+    header {
+      background: linear-gradient(90deg, rgba(145, 70, 255, 0.22) 0%, rgba(15, 15, 22, 0.96) 50%, rgba(255, 0, 51, 0.18) 100%) !important;
+      border-bottom: 1px solid rgba(192, 132, 252, 0.35) !important;
+      box-shadow: 0 6px 28px rgba(0, 0, 0, 0.7), 0 1px 18px rgba(145, 70, 255, 0.18) !important;
+    }
+
+    .panel-header {
+      background: linear-gradient(90deg, rgba(145, 70, 255, 0.14) 0%, rgba(20, 20, 29, 0.92) 55%, rgba(255, 0, 51, 0.1) 100%) !important;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.25) !important;
+    }
+
+    /* 2. Botones principales Twitch y YouTube con degradado neón y halo */
+    .btn-tw {
+      background: linear-gradient(135deg, #a855f7 0%, #7c3aed 55%, #4f46e5 100%) !important;
+      border: 1px solid rgba(216, 180, 254, 0.65) !important;
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    }
+    .btn-tw:hover {
+      box-shadow: 0 0 26px rgba(168, 85, 247, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+    }
+
+    .btn-yt {
+      background: linear-gradient(135deg, #ff1e56 0%, #e11d48 55%, #9f1239 100%) !important;
+      border: 1px solid rgba(253, 164, 175, 0.65) !important;
+      box-shadow: 0 0 18px rgba(255, 30, 86, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    }
+    .btn-yt:hover {
+      box-shadow: 0 0 26px rgba(255, 30, 86, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+    }
+
+    /* 3. Píldoras de estado (#zraptorleo | YT y Twitch | YouTube) con degradado dual */
+    .multi-platform-pill {
+      background: linear-gradient(135deg, rgba(145, 70, 255, 0.16) 0%, rgba(18, 18, 26, 0.92) 50%, rgba(255, 0, 51, 0.14) 100%) !important;
+      border: 1px solid rgba(192, 132, 252, 0.4) !important;
+      box-shadow: 0 0 16px rgba(145, 70, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    }
+    .channel-tag {
+      color: #f3e8ff !important;
+      text-shadow: 0 0 10px rgba(192, 132, 252, 0.7);
+    }
+
+    /* 4. Interruptores inferiores TW y YT con degradado neón activo */
+    .send-target-btn.active-tw {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.42) 0%, rgba(109, 40, 217, 0.32) 100%) !important;
+      border: 1px solid #c084fc !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+    }
+    .send-target-btn.active-yt {
+      background: linear-gradient(135deg, rgba(255, 30, 86, 0.4) 0%, rgba(190, 18, 60, 0.3) 100%) !important;
+      border: 1px solid #fb7185 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 16px rgba(255, 30, 86, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+    }
+
+    /* 5. Botón Emotes + Botón Enviar con degradado neón violeta-fucsia */
+    .emote-toggle-btn {
+      background: linear-gradient(135deg, rgba(145, 70, 255, 0.16) 0%, rgba(24, 24, 34, 0.9) 100%) !important;
+      border: 1px solid rgba(168, 85, 247, 0.38) !important;
+      color: #e9d5ff !important;
+      box-shadow: 0 0 12px rgba(145, 70, 255, 0.2) !important;
+    }
+    .emote-toggle-btn:hover {
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.55) !important;
+      border-color: #c084fc !important;
+    }
+
+    #btnSendChat {
+      background: linear-gradient(135deg, #9333ea 0%, #c026d3 55%, #ec4899 100%) !important;
+      border: 1px solid rgba(244, 114, 182, 0.65) !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 18px rgba(192, 38, 211, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+    }
+    #btnSendChat:hover {
+      box-shadow: 0 0 26px rgba(236, 72, 153, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+      transform: translateY(-1px);
+    }
+
+    /* 6. Inputs con brillo neón al hacer foco y divisor central iluminado */
+    .input-wrapper:focus-within {
+      border-color: #c084fc !important;
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.38) !important;
+    }
+    .resizer:hover, .resizer.dragging {
+      background: linear-gradient(180deg, #9146FF 0%, #ec4899 50%, #FF0033 100%) !important;
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.8) !important;
+    }
 
   </style>
 </head>
