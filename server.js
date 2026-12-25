@@ -382,9 +382,9 @@ app.get('/auth/tiktok', (req, res) => {
 });
 
 app.get('/auth/tiktok/callback', async (req, res) => {
-  const { code, error } = req.query;
+  const { code, error, error_description } = req.query;
   if (error || !code) {
-    return res.redirect(`/?auth_error=${encodeURIComponent(error || 'tiktok_denied')}`);
+    return res.redirect(`/?auth_error=${encodeURIComponent(error_description || error || 'tiktok_denied')}`);
   }
 
   try {
@@ -395,7 +395,10 @@ app.get('/auth/tiktok/callback', async (req, res) => {
 
     const tokenRes = await fetch(ttTokenUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Cache-Control': 'no-cache'
+      },
       body: new URLSearchParams({
         client_key: clientKey,
         client_secret: clientSecret,
@@ -406,10 +409,11 @@ app.get('/auth/tiktok/callback', async (req, res) => {
     });
     const tokenData = await tokenRes.json();
     if (!tokenData.access_token) {
-      return res.redirect('/?auth_error=tiktok_token_error');
+      const detail = tokenData.error_description || tokenData.message || tokenData.error || 'tiktok_token_error';
+      return res.redirect(`/?auth_error=${encodeURIComponent(detail)}`);
     }
 
-const ttUserUrl = ['https:/', 'open' + '.' + 'tiktokapis.com', 'v2', 'user', 'info'].join('/') + '/?fields=open_id,display_name,avatar_url,username';
+    const ttUserUrl = ['https:/', 'open' + '.' + 'tiktokapis.com', 'v2', 'user', 'info'].join('/') + '/?fields=open_id,display_name,avatar_url,username';
     const userRes = await fetch(ttUserUrl, {
       headers: { Authorization: `Bearer ${tokenData.access_token}` }
     });
@@ -426,9 +430,10 @@ const ttUserUrl = ['https:/', 'open' + '.' + 'tiktokapis.com', 'v2', 'user', 'in
     };
     res.redirect('/');
   } catch (err) {
-    res.redirect('/?auth_error=tiktok_server_error');
+    res.redirect(`/?auth_error=${encodeURIComponent(err.message || 'tiktok_server_error')}`);
   }
 });
+
 
 // Conectar lectura de Chat y Regalos en vivo de TikTok por @usuario
 app.post('/api/tiktok/connect', async (req, res) => {
