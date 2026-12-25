@@ -1682,17 +1682,28 @@
         height: 13px !important;
         flex-shrink: 0 !important;
       }
-      .panel-header > div:last-child > div,
-      .panel-header > div:last-child > span {
-        padding: 3px 6px !important;
-        font-size: 10px !important;
-        gap: 4px !important;
-        max-width: 108px !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
-        white-space: nowrap !important;
-        flex-shrink: 1 !important;
-      }
+   .panel-header > div:last-child > div {
+     padding: 3px 7px !important;
+     font-size: 10px !important;
+     gap: 5px !important;
+     white-space: nowrap !important;
+     flex-shrink: 1 !important;
+     min-width: 0 !important;
+     overflow: hidden !important;
+   }
+   .panel-header > div:last-child span {
+     font-size: 10px !important;
+     max-width: 72px !important;
+     overflow: hidden !important;
+     text-overflow: ellipsis !important;
+     white-space: nowrap !important;
+   }
+   .panel-header > div:last-child svg {
+     width: 11px !important;
+     height: 11px !important;
+     flex-shrink: 0 !important;
+   }
+
       .panel-header button {
         padding: 0 6px !important;
         font-size: 10px !important;
