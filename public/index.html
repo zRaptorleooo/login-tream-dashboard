@@ -3042,15 +3042,9 @@
       if (activityList.children.length > 60) activityList.removeChild(activityList.lastChild);
     }
 
-    function connectTwitch() {
-      const input = document.getElementById('channelInput');
-      const channel = input.value.trim().toLowerCase();
-      if (!channel) return;
-      localStorage.setItem('saved_twitch_channel', channel);
-      clearTimeout(reconnectTimer);
-      if (ws) {
-        ws.onclose = null;
-        ws.close();
+    function connectTwitch(manualClick = false) {
+      if (!manualClick && (!currentSessionUser || !currentSessionUser.twitch)) {
+        return;
       }
 
       chatList.innerHTML = '';
@@ -3343,28 +3337,31 @@
     }
 
     function clearChatFeed() {
-      chatList.innerHTML = `
+      const list = document.getElementById('chatList');
+      list.innerHTML = `
         <div class="empty-state" id="chatEmptyState">
           <div class="empty-state-icon">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           </div>
-          <div class="empty-state-title">Chat limpiado</div>
-          <div class="empty-state-sub">Los nuevos mensajes aparecerán aquí.</div>
+          <strong>Chat vacío</strong>
+          <span>Los nuevos mensajes aparecerán aquí.</span>
         </div>
       `;
     }
 
     function clearActivityFeed() {
-      activityList.innerHTML = `
-        <div class="empty-state activity" id="activityEmptyState">
-          <div class="empty-state-icon">
+      const list = document.getElementById('activityList');
+      list.innerHTML = `
+        <div class="empty-state" id="activityEmptyState">
+          <div class="empty-state-icon" style="background:rgba(245,158,11,0.12);border-color:rgba(245,158,11,0.28);color:#fbbf24;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           </div>
-          <div class="empty-state-title">Historial limpiado</div>
-          <div class="empty-state-sub">Las nuevas alertas aparecerán aquí.</div>
+          <strong>Sin actividades</strong>
+          <span>Las nuevas alertas aparecerán aquí.</span>
         </div>
       `;
     }
+    
         // ================= CRONÓMETRO DE DIRECTO Y EDITOR DE STREAM =================
     let liveStartedAtMs = null;
     let streamClockInterval = null;
