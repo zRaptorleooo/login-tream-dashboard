@@ -2607,10 +2607,11 @@
         <div class="game-suggestions" id="gameSuggestions"></div>
       </div>
 
-      <div class="stream-targets-row">
-        <label><input type="checkbox" id="chkUpdateTw" checked /> Aplicar en Twitch</label>
-        <label><input type="checkbox" id="chkUpdateYt" checked /> Aplicar en YouTube</label>
-      </div>
+   <div class="stream-targets-row" style="flex-wrap:wrap;">
+     <label><input type="checkbox" id="chkUpdateTw" checked /> Aplicar en Twitch</label>
+     <label><input type="checkbox" id="chkUpdateYt" checked /> Aplicar en YouTube</label>
+     <label><input type="checkbox" id="chkUpdateKk" checked /> Aplicar en Kick</label>
+   </div>
 
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
         <button type="button" class="btn-ghost" onclick="closeStreamEditModal()">Cancelar</button>
@@ -3690,35 +3691,38 @@
       document.getElementById('gameSuggestions').classList.remove('open');
     }
 
-    async function saveStreamInfo() {
-      const title = document.getElementById('editStreamTitleInput').value.trim();
-      const updateTwitch = document.getElementById('chkUpdateTw').checked;
-      const updateYouTube = document.getElementById('chkUpdateYt').checked;
-      const btn = document.getElementById('btnSaveStreamInfo');
+ async function saveStreamInfo() {
+   const title = document.getElementById('editStreamTitleInput').value.trim();
+   const gameName = document.getElementById('editStreamGameInput').value.trim();
+   const updateTwitch = document.getElementById('chkUpdateTw').checked;
+   const updateYouTube = document.getElementById('chkUpdateYt').checked;
+   const updateKick = document.getElementById('chkUpdateKk')?.checked || false;
+   const btn = document.getElementById('btnSaveStreamInfo');
 
-      btn.disabled = true;
-      btn.textContent = 'Guardando...';
-      try {
-        const res = await fetch('/api/stream/update', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title, gameId: selectedGameId, updateTwitch, updateYouTube })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          addActivity('twitch', 'Error al editar stream', data.error || 'No se pudo actualizar');
-        } else {
-          const where = (data.updated || []).join(' y ') || 'Stream';
-          addActivity('twitch', 'Directo actualizado', `Cambios aplicados en ${where}`);
-          closeStreamEditModal();
-        }
-      } catch (e) {
-        addActivity('twitch', 'Error de red', 'No se pudo guardar los cambios');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Guardar cambios';
-      }
-    }
+   btn.disabled = true;
+   btn.textContent = 'Guardando...';
+   try {
+     const res = await fetch('/api/stream/update', {
+       method: 'POST',
+       headers: { 'Content-Type': 'application/json' },
+       body: JSON.stringify({ title, gameId: selectedGameId, gameName, updateTwitch, updateYouTube, updateKick })
+     });
+     const data = await res.json();
+     if (!res.ok) {
+       addActivity('twitch', 'Error al editar stream', data.error || 'No se pudo actualizar');
+     } else {
+       const where = (data.updated || []).join(', ') || 'Stream';
+       addActivity('twitch', 'Directo actualizado', `Cambios aplicados en ${where}`);
+       closeStreamEditModal();
+     }
+   } catch (e) {
+     addActivity('twitch', 'Error de red', 'No se pudo guardar los cambios');
+   } finally {
+     btn.disabled = false;
+     btn.textContent = 'Guardar cambios';
+   }
+ }
+
     // ================= OCULTAR / MOSTRAR BARRA SUPERIOR EN CELULAR =================
     function toggleMobileHeader() {
       const isCollapsed = document.body.classList.toggle('mobile-header-collapsed');
