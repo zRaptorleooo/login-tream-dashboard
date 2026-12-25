@@ -1741,6 +1741,62 @@
         font-size: 12px !important;
       }
     }
+    /* ================= INDICADORES LED EN VIVO (VERDE / ROJO) ================= */
+    .plat-led-dot {
+      width: 11px;
+      height: 11px;
+      min-width: 11px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.75);
+      flex-shrink: 0;
+      transition: all 0.25s ease;
+    }
+    .plat-led-dot.is-live {
+      background: #22c55e;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.9), 0 0 18px rgba(34, 197, 94, 0.5);
+    }
+
+    @media (max-width: 768px) {
+      /* Ocultar cápsulas redundantes en celular */
+      .panel-header > div:last-child > div {
+        display: none !important;
+      }
+
+      /* Fila 1: Offline + Stream | Fila 2: Botón Raid a la izquierda + barra completa */
+      .raid-row {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 6px !important;
+        width: 100% !important;
+      }
+      .raid-row > .stream-timer-pill,
+      .raid-row > button:not(#btnToggleRaid) {
+        flex: 1 1 45% !important;
+        height: 33px !important;
+        justify-content: center !important;
+      }
+      .raid-bottom-line {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        width: 100% !important;
+        flex: 1 1 100% !important;
+      }
+      .raid-bottom-line #btnToggleRaid {
+        height: 34px !important;
+        padding: 0 11px !important;
+        font-size: 11.5px !important;
+        flex-shrink: 0 !important;
+      }
+      .raid-bottom-line .raid-drawer {
+        display: flex !important;
+        flex: 1 1 auto !important;
+        margin-top: 0 !important;
+        min-width: 0 !important;
+      }
+    }
 
   </style>
 </head>
@@ -1981,7 +2037,7 @@
       <button class="btn-ghost" onclick="logoutSession()" style="padding:5px 11px;font-size:11.5px;color:#fca5a5;">Salir</button>
     </div>
 
-    <div class="control-group" id="platformsGroup" style="gap: 10px; flex-wrap: wrap;">
+        <div class="control-group" id="platformsGroup" style="gap: 10px; flex-wrap: wrap;">
       <!-- Columna 1 / Fila 1: Twitch -->
       <div class="plat-row-item plat-tw" style="display:flex;align-items:center;gap:6px;min-width:0;">
         <a href="/auth/twitch" id="linkTwitchBtn" class="btn-link btn-tw plat-action-btn" style="display:none;">
@@ -1996,6 +2052,7 @@
           <span class="input-prefix">twitch.tv/</span>
           <input type="text" id="channelInput" placeholder="canal" />
         </div>
+        <span id="ledTwitch" class="plat-led-dot" title="Estado en vivo Twitch"></span>
       </div>
 
       <!-- Columna 1 / Fila 2: YouTube -->
@@ -2012,6 +2069,7 @@
           <span class="input-prefix">youtube.com</span>
           <input type="text" id="ytChannelDisplay" placeholder="sin vincular" readonly style="cursor:default;color:var(--text-primary);" />
         </div>
+        <span id="ledYoutube" class="plat-led-dot" title="Estado en vivo YouTube"></span>
       </div>
 
       <!-- Columna 2 / Fila 1: Kick -->
@@ -2028,6 +2086,7 @@
           <span class="input-prefix">kick.com</span>
           <input type="text" id="kickChannelDisplay" placeholder="sin vincular" readonly style="cursor:default;color:var(--text-primary);" />
         </div>
+        <span id="ledKick" class="plat-led-dot" title="Estado en vivo Kick"></span>
       </div>
 
       <!-- Columna 2 / Fila 2: TikTok Live -->
@@ -2040,6 +2099,7 @@
           <span class="input-prefix">tiktok.com@</span>
           <input type="text" id="tiktokUserInput" placeholder="usuario" />
         </div>
+        <span id="ledTiktok" class="plat-led-dot" title="Estado en vivo TikTok"></span>
       </div>
     </div>
 
@@ -2052,20 +2112,38 @@
         </div>
 
         <button class="btn-ghost" onclick="openStreamEditModal()" style="padding:7px 10px;font-size:12px;" title="Editar título y categoría del directo">✏️ Stream</button>
-        <button class="btn-ghost btn-raid-toggle" onclick="toggleRaidBar()" id="btnToggleRaid">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-          Raid
-        </button>
 
-        <div class="raid-drawer" id="raidControls">
-          <div class="raid-input-box">
-            <div class="input-wrapper">
-              <input type="text" id="raidTargetInput" placeholder="Buscar canal para raid..." autocomplete="off" onfocus="searchRaidChannels(this.value)" oninput="searchRaidChannels(this.value)" />
+        <div class="raid-bottom-line" style="display:flex;align-items:center;gap:6px;">
+          <button class="btn-ghost btn-raid-toggle" onclick="toggleRaidBar()" id="btnToggleRaid">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            Raid
+          </button>
+
+          <div class="raid-drawer" id="raidControls">
+      <div class="raid-row">
+        <div class="stream-timer-pill" id="streamTimerPill" title="Duración del directo actual">
+          <span class="live-dot-pulse"></span>
+          <span id="streamTimerText">Offline</span>
+        </div>
+
+        <button class="btn-ghost" onclick="openStreamEditModal()" style="padding:7px 10px;font-size:12px;" title="Editar título y categoría del directo">✏️ Stream</button>
+
+        <div class="raid-bottom-line" style="display:flex;align-items:center;gap:6px;">
+          <button class="btn-ghost btn-raid-toggle" onclick="toggleRaidBar()" id="btnToggleRaid">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            Raid
+          </button>
+
+          <div class="raid-drawer" id="raidControls">
+            <div class="raid-input-box">
+              <div class="input-wrapper">
+                <input type="text" id="raidTargetInput" placeholder="Buscar canal para raid..." autocomplete="off" onfocus="searchRaidChannels(this.value)" oninput="searchRaidChannels(this.value)" />
+              </div>
+              <div class="raid-suggestions" id="raidSuggestions"></div>
             </div>
-            <div class="raid-suggestions" id="raidSuggestions"></div>
+            <button onclick="startRaid()" id="btnSendRaid">Enviar</button>
+            <button class="btn-danger" onclick="cancelRaid()" id="btnCancelRaid" style="display:none;">Cancelar</button>
           </div>
-          <button onclick="startRaid()" id="btnSendRaid">Enviar</button>
-          <button class="btn-danger" onclick="cancelRaid()" id="btnCancelRaid" style="display:none;">Cancelar</button>
         </div>
 
         <button class="btn-ghost logout-desktop-only" id="btnLogout" onclick="logoutSession()" style="margin-left:auto;padding:7px 11px;font-size:12px;color:#fca5a5;">Salir</button>
@@ -3349,6 +3427,13 @@
         elements.forEach(el => el.classList.add('is-visible'));
       }
     })();
+
+    function setPlatformLed(platform, isLive) {
+      const map = { twitch: 'ledTwitch', youtube: 'ledYoutube', kick: 'ledKick', tiktok: 'ledTiktok' };
+      const el = document.getElementById(map[platform]);
+      if (el) el.classList.toggle('is-live', !!isLive);
+    }
+
     async function connectTikTokLive() {
       const input = document.getElementById('tiktokUserInput');
       const username = (input?.value || '').trim().replace(/^@/, '');
@@ -3372,35 +3457,41 @@
         if (!res.ok) {
           addActivity('tiktok', 'Aviso TikTok Live', data.error || 'No se pudo conectar');
           label.textContent = 'Activar TikTok';
+          setPlatformLed('tiktok', false);
         } else {
           label.textContent = 'TikTok Activo';
+          setPlatformLed('tiktok', true);
         }
       } catch (e) {
         addActivity('tiktok', 'Error de red', 'No se pudo conectar con TikTok Live');
         label.textContent = 'Activar TikTok';
+        setPlatformLed('tiktok', false);
       } finally {
         btn.disabled = false;
       }
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
-      const errParam = new URLSearchParams(window.location.search).get('auth_error');
-      if (errParam) {
-        const box = document.getElementById('loginErrorBox');
-        if (box) {
-          box.style.display = 'block';
-          box.textContent = 'Error de inicio de sesión: ' + errParam;
-        }
+      const params = new URLSearchParams(window.location.search);
+      const authError = params.get('auth_error');
+      if (authError) {
+        const errBox = document.getElementById('loginErrorBox');
+        errBox.textContent = `Error de inicio de sesión: ${authError}`;
+        errBox.style.display = 'block';
+        window.history.replaceState({}, document.title, '/');
       }
 
       try {
-        const meRes = await fetch('/api/me');
-        const me = await meRes.json();
+        const res = await fetch('/api/me');
+        const me = await res.json();
+
         if (!me.authenticated) {
           document.getElementById('loginScreen').style.display = 'flex';
           return;
         }
+
         document.getElementById('loginScreen').style.display = 'none';
+        currentSessionUser = me;
 
         const linkTw = document.getElementById('linkTwitchBtn');
         const btnTw = document.getElementById('btnConnectTW');
@@ -3410,23 +3501,30 @@
 
         if (me.twitch) {
           if (btnTw) btnTw.style.display = 'inline-flex';
+          setPlatformLed('twitch', true);
         } else {
           if (linkTw) linkTw.style.display = 'inline-flex';
+          setPlatformLed('twitch', false);
         }
 
         if (me.youtube) {
           if (btnYt) btnYt.style.display = 'inline-flex';
           if (ytInput) ytInput.value = me.youtube.title || 'Conectado';
+          setPlatformLed('youtube', !!me.youtube.connected);
         } else {
           if (linkYt) linkYt.style.display = 'inline-flex';
           if (ytInput) ytInput.value = '';
+          setPlatformLed('youtube', false);
         }
+
         if (me.kick) {
           document.getElementById('kickConnectedBadge').style.display = 'inline-flex';
           const kkInput = document.getElementById('kickChannelDisplay');
           if (kkInput) kkInput.value = me.kick.username || 'Conectado';
+          setPlatformLed('kick', true);
         } else {
           document.getElementById('linkKickBtn').style.display = 'inline-flex';
+          setPlatformLed('kick', false);
         }
 
         const savedTt = me.tiktok?.username || localStorage.getItem('saved_tiktok_user') || '';
