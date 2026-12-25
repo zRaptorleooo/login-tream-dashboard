@@ -2119,6 +2119,88 @@
     #streamTimerText {
       font-variant-numeric: tabular-nums;
     }
+    /* ================= PAQUETE NEÓN & DEGRADADOS INTENSOS (PC Y CELULAR) ================= */
+    /* 1. Encabezados de Chat y Actividades con degradado neón */
+    .chat-panel .panel-header {
+      background: linear-gradient(90deg, rgba(145, 70, 255, 0.24) 0%, rgba(37, 244, 238, 0.10) 50%, rgba(16, 16, 26, 0.92) 100%) !important;
+      border-bottom: 1px solid rgba(192, 132, 252, 0.35) !important;
+      box-shadow: 0 4px 20px rgba(145, 70, 255, 0.16) !important;
+    }
+
+    .activity-panel .panel-header {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.22) 0%, rgba(168, 85, 247, 0.12) 50%, rgba(16, 16, 26, 0.92) 100%) !important;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.32) !important;
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.14) !important;
+    }
+
+    /* 2. Iconos de sección con resplandor neón */
+    .section-badge {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.45) 0%, rgba(37, 244, 238, 0.28) 100%) !important;
+      border: 1px solid rgba(216, 180, 254, 0.65) !important;
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.45) !important;
+    }
+
+    .section-badge.activity {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.45) 0%, rgba(236, 72, 153, 0.28) 100%) !important;
+      border: 1px solid rgba(253, 224, 71, 0.65) !important;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.42) !important;
+    }
+
+    /* 3. Bordes de paneles con halo neón ambiental */
+    .chat-panel {
+      border: 1px solid rgba(168, 85, 247, 0.28) !important;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6), 0 0 28px rgba(145, 70, 255, 0.12) !important;
+    }
+
+    .activity-panel {
+      border: 1px solid rgba(245, 158, 11, 0.22) !important;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6), 0 0 28px rgba(245, 158, 11, 0.09) !important;
+    }
+
+    /* 4. Tarjetas del Feed de Actividades con degradados neón por plataforma */
+    .activity-card {
+      background: linear-gradient(105deg, rgba(168, 85, 247, 0.22) 0%, rgba(24, 24, 36, 0.85) 65%, rgba(16, 16, 24, 0.95) 100%) !important;
+      border: 1px solid rgba(192, 132, 252, 0.32) !important;
+      box-shadow: 0 4px 18px rgba(145, 70, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+    }
+
+    .activity-card.yt,
+    .activity-card:has(.activity-icon-box svg[fill="#FF0033"]) {
+      background: linear-gradient(105deg, rgba(255, 0, 51, 0.24) 0%, rgba(24, 24, 36, 0.85) 65%, rgba(16, 16, 24, 0.95) 100%) !important;
+      border-color: rgba(255, 77, 109, 0.36) !important;
+      border-left-color: #FF0033 !important;
+      box-shadow: 0 4px 18px rgba(255, 0, 51, 0.16) !important;
+    }
+
+    .activity-card:has(.activity-icon-box svg[fill="#53FC18"]) {
+      background: linear-gradient(105deg, rgba(83, 252, 24, 0.20) 0%, rgba(24, 24, 36, 0.85) 65%, rgba(16, 16, 24, 0.95) 100%) !important;
+      border-color: rgba(83, 252, 24, 0.36) !important;
+      border-left-color: #53FC18 !important;
+      box-shadow: 0 4px 18px rgba(83, 252, 24, 0.15) !important;
+    }
+
+    .activity-card:has(.activity-icon-box svg[fill="#25F4EE"]) {
+      background: linear-gradient(105deg, rgba(37, 244, 238, 0.20) 0%, rgba(254, 44, 85, 0.10) 45%, rgba(16, 16, 24, 0.95) 100%) !important;
+      border-color: rgba(37, 244, 238, 0.36) !important;
+      border-left-color: #25F4EE !important;
+      box-shadow: 0 4px 18px rgba(37, 244, 238, 0.15) !important;
+    }
+
+    .activity-card.highlight-gold {
+      background: linear-gradient(105deg, rgba(245, 158, 11, 0.32) 0%, rgba(236, 72, 153, 0.14) 55%, rgba(16, 16, 24, 0.95) 100%) !important;
+      border-color: rgba(252, 211, 77, 0.55) !important;
+      box-shadow: 0 4px 22px rgba(245, 158, 11, 0.25) !important;
+    }
+
+    /* 5. Filo neón degradado en la barra inferior de chat */
+    .chat-input-bar {
+      border-top: 1px solid transparent !important;
+      background-image:
+        linear-gradient(180deg, rgba(18, 18, 28, 0.94), rgba(10, 10, 16, 0.98)),
+        linear-gradient(90deg, #9146FF, #25F4EE, #53FC18, #FF0033) !important;
+      background-origin: border-box !important;
+      background-clip: padding-box, border-box !important;
+    }
 
   </style>
 </head>
