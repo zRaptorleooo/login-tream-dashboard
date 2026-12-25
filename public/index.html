@@ -1437,6 +1437,47 @@
     .btn-tt:hover {
       box-shadow: 0 0 24px rgba(254, 44, 85, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
     }
+    /* ================= CUADRÍCULA 2x2 SIMÉTRICA DE PLATAFORMAS ================= */
+    @media (min-width: 769px) {
+      #platformsGroup {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 14px !important;
+        align-items: center;
+      }
+      #platformsGroup .plat-row-item {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        width: 100% !important;
+      }
+      #platformsGroup .plat-tw { grid-column: 1; grid-row: 1; }
+      #platformsGroup .plat-yt { grid-column: 1; grid-row: 2; }
+      #platformsGroup .plat-kk { grid-column: 2; grid-row: 1; }
+      #platformsGroup .plat-tt { grid-column: 2; grid-row: 2; }
+
+      /* Todos los botones del mismo ancho y alto exacto */
+      #platformsGroup .plat-action-btn {
+        width: 138px !important;
+        min-width: 138px !important;
+        max-width: 138px !important;
+        height: 36px !important;
+        padding: 0 10px !important;
+        justify-content: center !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+        box-sizing: border-box !important;
+      }
+
+      /* Todas las barras de texto del mismo ancho y alto exacto */
+      #platformsGroup .input-wrapper {
+        flex: 1 1 auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 36px !important;
+        box-sizing: border-box !important;
+      }
+    }
 
   </style>
 </head>
@@ -2662,19 +2703,24 @@
 
 
     function simulateEvents() {
-      addChatMessage('twitch', 'ViewerTwitch', '#a855f7', 'Probando emote LUL', '', []);
-      addChatMessage('youtube', 'ViewerYT', '#ff4d6d', 'Saludos desde YouTube 🔥', '', []);
-      addChatMessage('kick', 'ViewerKick', '#53FC18', '¡Vamooos ese directo en Kick! 💚', '', []);
-      addChatMessage('tiktok', 'ViewerTikTok', '#25F4EE', '¡Hola desde el live de TikTok! ✨', '', []);
+      try {
+        addChatMessage('twitch', 'ViewerTwitch', '#a855f7', 'Probando chat de Twitch LUL', '', []);
+        addChatMessage('youtube', 'ViewerYT', '#ff4d6d', 'Saludos desde YouTube 🔥', '', []);
+        addChatMessage('kick', 'ViewerKick', '#53FC18', '¡Vamooos ese directo en Kick! 💚', '', []);
+        addChatMessage('tiktok', 'ViewerTikTok', '#25F4EE', '¡Hola desde el live de TikTok! ✨', '', []);
 
-      addActivity('twitch', 'Nuevo Follow', 'NuevoSeguidor te ha seguido');
-      addActivity('twitch', '¡500 Bits!', 'AlexPro: ¡Buen stream!');
-      addActivity('twitch', 'Canje: NekoArc', 'ViewerTwitch canjeó (400 pts)');
-      addActivity('twitch', '¡Raid Entrante!', 'StreamerAmigo llegó con 45 viewers');
-      addActivity('youtube', 'Super Chat $5.00', 'FanYT: ¡Sigue así!');
-      addActivity('kick', 'Nueva Sub en Kick', 'KickFan se suscribió al canal');
-      addActivity('tiktok', 'Regalo TikTok (100 💎)', 'TikTokFan envió 1x Rosa Galáctica');
+        addActivity('twitch', 'Nuevo Follow', 'NuevoSeguidor te ha seguido');
+        addActivity('twitch', '¡500 Bits!', 'AlexPro: ¡Buen stream!');
+        addActivity('twitch', 'Canje: NekoArc', 'ViewerTwitch canjeó (400 pts)');
+        addActivity('twitch', '¡Raid Entrante!', 'StreamerAmigo llegó con 45 viewers');
+        addActivity('youtube', 'Super Chat $5.00', 'FanYT: ¡Sigue así!');
+        addActivity('kick', 'Nueva Sub en Kick', 'KickFan se suscribió al canal');
+        addActivity('tiktok', 'Regalo TikTok (100 💎)', 'TikTokFan envió 1x Rosa Galáctica');
+      } catch (err) {
+        console.error('Error en Probar:', err);
+      }
     }
+
 
     function escapeHtml(text) {
       const div = document.createElement('div');
