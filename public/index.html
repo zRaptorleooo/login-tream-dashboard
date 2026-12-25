@@ -2086,6 +2086,39 @@
       50% { transform: rotate(180deg) scale(1.06); }
       100% { transform: rotate(360deg) scale(1); }
     }
+    /* ================= MICRO-DETALLES VISUALES PRO (PC Y CELULAR) ================= */
+    /* 1. Modal Editar Directo, Menú Moderación y Selector de Emotes con cristal profundo */
+    .stream-edit-card,
+    .mod-popover,
+    .emote-picker-popup,
+    .raid-suggestions {
+      background: rgba(15, 15, 24, 0.92) !important;
+      backdrop-filter: blur(20px) saturate(150%) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+      border: 1px solid rgba(192, 132, 252, 0.42) !important;
+      box-shadow:
+        0 24px 55px rgba(0, 0, 0, 0.88),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    }
+
+    /* 2. Legibilidad y ritmo visual mejorados en mensajes y alertas */
+    .chat-content {
+      line-height: 1.55 !important;
+      letter-spacing: 0.01em;
+    }
+    .activity-title {
+      letter-spacing: 0.015em;
+    }
+    .activity-time {
+      font-variant-numeric: tabular-nums;
+      background: rgba(255, 255, 255, 0.05) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+
+    /* 3. Cronómetro de directo con números alineados sin vibración */
+    #streamTimerText {
+      font-variant-numeric: tabular-nums;
+    }
 
   </style>
 </head>
