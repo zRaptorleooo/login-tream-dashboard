@@ -3489,6 +3489,36 @@
         if (btn) btn.disabled = false;
       }
     }
+    async function connectKickLive() {
+      const btn = document.getElementById('kickConnectedBadge');
+      const label = document.getElementById('kkBtnLabel');
+      if (btn) btn.disabled = true;
+      if (label) label.textContent = 'Conectando...';
+
+      try {
+        const res = await fetch('/api/kick/connect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          addActivity('kick', 'Aviso Kick Live', data.error || 'No se pudo activar');
+          if (label) label.textContent = 'Activar Kick';
+          setPlatformLed('kick', false);
+        } else {
+          if (label) label.textContent = 'Kick Activo';
+          setPlatformLed('kick', true);
+          addActivity('kick', 'Kick Conectado', `Leyendo chat y alertas en vivo de ${data.username || 'Kick'}`);
+        }
+      } catch (e) {
+        addActivity('kick', 'Error de red', 'No se pudo conectar con Kick Live');
+        if (label) label.textContent = 'Activar Kick';
+        setPlatformLed('kick', false);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     async function connectTikTokLive() {
       const input = document.getElementById('tiktokUserInput');
       const username = (input?.value || '').trim().replace(/^@/, '');
