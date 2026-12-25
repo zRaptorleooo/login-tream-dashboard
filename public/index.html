@@ -2844,10 +2844,10 @@
           ? renderYouTubeBadges(badgesTag)
           : renderKickTikTokBadges(badgesTag, platform);
 
-      const canMod = platform === 'twitch' && (meta.userId || meta.messageId);
-      const userClickAttr = canMod
-        ? `class="username clickable" onclick="openModMenu(event, '${escapeHtml(user)}', '${meta.userId}', '${meta.messageId}')"`
-        : `class="username"`;
+   const canMod = ['twitch', 'youtube', 'kick'].includes(platform) && (meta.userId || meta.messageId);
+   const userClickAttr = canMod
+     ? `class="username clickable" onclick="openModMenu(event, '${platform}', '${escapeHtml(user)}', '${meta.userId || ''}', '${meta.messageId || ''}')"`
+     : `class="username"`;
 
       div.innerHTML = `
         <span class="platform-badge ${platform}">${SVGS[platform]}</span>
@@ -2987,54 +2987,59 @@
     }
 
 
-    function openModMenu(event, user, userId, messageId) {
-      event.stopPropagation();
-      selectedModTarget = { user, userId, messageId };
-      const pop = document.getElementById('modPopover');
-      document.getElementById('modTargetName').textContent = user;
-      pop.style.left = `${Math.min(event.clientX, window.innerWidth - 210)}px`;
-      pop.style.top = `${Math.min(event.clientY + 8, window.innerHeight - 190)}px`;
-      pop.classList.add('open');
-    }
+ function openModMenu(event, platform, user, userId, messageId) {
+   event.stopPropagation();
+   selectedModTarget = { platform, user, userId, messageId };
+   const pop = document.getElementById('modPopover');
+   const platLabels = { twitch: 'TW', youtube: 'YT', kick: 'KICK' };
+   document.getElementById('modTargetName').textContent = `${user} (${platLabels[platform] || platform})`;
 
-    function closeModMenu() {
-      document.getElementById('modPopover').classList.remove('open');
-    }
+   const delBtn = pop.querySelector('button[onclick*="delete"]');
+   if (delBtn) delBtn.style.display = platform === 'kick' ? 'none' : 'flex';
 
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('#modPopover')) closeModMenu();
-      if (!e.target.closest('#emotePicker') && !e.target.closest('[onclick="toggleEmotePicker()"]')) {
-        document.getElementById('emotePicker')?.classList.remove('open');
-      }
-    });
+   pop.style.left = `${Math.min(event.clientX, window.innerWidth - 210)}px`;
+   pop.style.top = `${Math.min(event.clientY + 8, window.innerHeight - 190)}px`;
+   pop.classList.add('open');
+ }
 
-    async function executeModAction(action, duration = 600) {
-      const { user, userId, messageId } = selectedModTarget;
-      closeModMenu();
-      try {
-        const res = await fetch('/api/mod/action', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action, userId, messageId, duration })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          addActivity('twitch', 'Aviso Moderación', data.error || 'No se pudo ejecutar');
-        } else {
-          const label = action === 'delete'
-            ? `Mensaje borrado de ${user}`
-            : action === 'timeout'
-              ? `Timeout (${duration}s) a ${user}`
-              : `Baneo permanente a ${user}`;
-          addActivity('twitch', 'Moderación', label);
-          if (action === 'delete' && messageId) {
-            document.querySelector(`.chat-msg[data-msg-id="${messageId}"]`)?.remove();
-          }
-        }
-      } catch (e) {
-        addActivity('twitch', 'Error de red', 'No se pudo aplicar la moderación');
-      }
-    }
+ function closeModMenu() {
+   document.getElementById('modPopover').classList.remove('open');
+ }
+
+ document.addEventListener('click', (e) => {
+   if (!e.target.closest('#modPopover')) closeModMenu();
+   if (!e.target.closest('#emotePicker') && !e.target.closest('[onclick="toggleEmotePicker()"]')) {
+     document.getElementById('emotePicker')?.classList.remove('open');
+   }
+ });
+
+ async function executeModAction(action, duration = 600) {
+   const { platform, user, userId, messageId } = selectedModTarget;
+   closeModMenu();
+   try {
+     const res = await fetch('/api/mod/action', {
+       method: 'POST',
+       headers: { 'Content-Type': 'application/json' },
+       body: JSON.stringify({ platform, action, userId, messageId, duration })
+     });
+     const data = await res.json();
+     if (!res.ok) {
+       addActivity(platform, 'Aviso Moderación', data.error || 'No se pudo ejecutar');
+     } else {
+       const label = action === 'delete'
+         ? `Mensaje borrado de ${user}`
+         : action === 'timeout'
+           ? `Timeout (${duration}s) a ${user}`
+           : `Baneo permanente a ${user}`;
+       addActivity(platform, 'Moderación', label);
+       if (action === 'delete' && messageId) {
+         document.querySelector(`.chat-msg[data-msg-id="${messageId}"]`)?.remove();
+       }
+     }
+   } catch (e) {
+     addActivity(platform, 'Error de red', 'No se pudo aplicar la moderación');
+   }
+ }
 
     function addActivity(platform, title, detail) {
       document.getElementById('activityEmptyState')?.remove();
@@ -3180,6 +3185,7 @@
         btn.disabled = false;
       }
     }
+    
     function connectBackend() {
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const backendWs = new WebSocket(`${protocol}//${window.location.host}`);
@@ -3189,7 +3195,7 @@
           if (data.platform === 'kick' && data.text === lastSentKickMsg.text && (Date.now() - lastSentKickMsg.time) < 4000) {
             return;
           }
-          addChatMessage(data.platform, data.user, data.color, data.text, '', data.badges || []);
+          addChatMessage(data.platform, data.user, data.color, data.text, '', data.badges || [], { userId: data.userId || '', messageId: data.messageId || '' });
         } else if (data.type === 'activity') {
           addActivity(data.platform, data.title, data.detail);
         } else if (data.type === 'yt_status') {
@@ -3201,7 +3207,6 @@
       };
       backendWs.onclose = () => setTimeout(connectBackend, 4000);
     }
-
 
     function simulateEvents() {
       try {
