@@ -1583,3 +1583,8 @@ app.post('/api/mod/action', async (req, res) => {
     res.status(500).json({ error: 'Error interno al moderar' });
   }
 });
+
+const PORT = process.env.PORT || 3000;
+server.listen(PORT, () => {
+  console.log(`Servidor corriendo en puerto ${PORT}`);
+});
