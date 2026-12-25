@@ -667,11 +667,17 @@ wss.on('connection', (ws, req) => {
   sessionParser(req, {}, () => {
     const tw = req.session?.twitch;
     const yt = req.session?.youtube;
+    const kk = req.session?.kick;
+    const tt = req.session?.tiktok;
     if (tw) {
       ws.userKey = `tw_${tw.id}`;
       connectTwitchEventSub(tw);
     } else if (yt) {
       ws.userKey = `yt_${yt.id}`;
+    } else if (kk) {
+      ws.userKey = `kk_${kk.id}`;
+    } else if (tt) {
+      ws.userKey = `tt_${tt.id}`;
     }
   });
 });
