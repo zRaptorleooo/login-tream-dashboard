@@ -2935,6 +2935,8 @@
       } catch (e) {}
     }
 
+    let lastSentKickMsg = { text: '', time: 0 };
+
     async function sendChatMessage() {
       const input = document.getElementById('chatInput');
       const text = input.value.trim();
@@ -2953,12 +2955,16 @@
         if (!data.ok) {
           const plat = data.platform || (currentSessionUser?.kick ? 'kick' : currentSessionUser?.youtube ? 'youtube' : currentSessionUser?.tiktok ? 'tiktok' : 'twitch');
           addActivity(plat, 'Aviso al enviar mensaje', data.error || 'No se pudo enviar en esta plataforma');
+        } else if (data.results?.kick && currentSessionUser?.kick) {
+          lastSentKickMsg = { text, time: Date.now() };
+          addChatMessage('kick', currentSessionUser.kick.username || 'Tú', '#53FC18', text, '', ['broadcaster']);
         }
       } catch (e) {
         const plat = currentSessionUser?.kick ? 'kick' : currentSessionUser?.youtube ? 'youtube' : currentSessionUser?.tiktok ? 'tiktok' : 'twitch';
         addActivity(plat, 'Error de envío', 'No se pudo contactar con el servidor');
       }
     }
+
 
     function openModMenu(event, user, userId, messageId) {
       event.stopPropagation();
@@ -3153,13 +3159,15 @@
         btn.disabled = false;
       }
     }
-
     function connectBackend() {
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const backendWs = new WebSocket(`${protocol}//${window.location.host}`);
       backendWs.onmessage = (event) => {
         const data = JSON.parse(event.data);
         if (data.type === 'chat' && ['youtube', 'kick', 'tiktok'].includes(data.platform)) {
+          if (data.platform === 'kick' && data.text === lastSentKickMsg.text && (Date.now() - lastSentKickMsg.time) < 4000) {
+            return;
+          }
           addChatMessage(data.platform, data.user, data.color, data.text, '', data.badges || []);
         } else if (data.type === 'activity') {
           addActivity(data.platform, data.title, data.detail);
@@ -3172,6 +3180,7 @@
       };
       backendWs.onclose = () => setTimeout(connectBackend, 4000);
     }
+
 
     function simulateEvents() {
       try {
@@ -3728,7 +3737,7 @@
           }
         }
                 connectBackend();
-        if (me.kick) connectKickLive(true);
+        if (me.kick) connectKickLive(false);
         startStreamStatusTracker();
 
       } catch (e) {
