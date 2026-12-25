@@ -75,6 +75,10 @@ app.get('/terms', (req, res) => {
 app.get('/privacy', (req, res) => {
   res.send('<h1>Política de Privacidad - Stream Deck Pro</h1><p>Solo utilizamos tu sesión OAuth para mostrar tu chat y alertas en tiempo real. No almacenamos ni compartimos datos personales.</p>');
 });
+app.get('/tiktokrsRcWgGONp9Rd1gI4lBI0P7cs4nTw7bm.txt', (req, res) => {
+  res.type('text/plain').send('tiktok-developers-site-verification=GPN5BHNhwlxuOa62jjsuNzDlOJZz5KxW');
+});
+
 // ==========================================
 // 0. RUTAS DE INICIO DE SESIÓN (OAUTH2)
 // ==========================================
