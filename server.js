@@ -673,7 +673,10 @@ const activeTwitchSockets = new Map();
 function sendToUserClients(userKey, payload) {
   const data = JSON.stringify(payload);
   wss.clients.forEach(client => {
-    if (client.readyState === WebSocket.OPEN && client.userKey === userKey) {
+    if (
+      client.readyState === WebSocket.OPEN &&
+      (client.userKey === userKey || (Array.isArray(client.userKeys) && client.userKeys.includes(userKey)))
+    ) {
       client.send(data);
     }
   });
