@@ -2819,7 +2819,9 @@
         : escapeHtml(text);
       const badgesHtml = platform === 'twitch'
         ? renderUserBadges(badgesTag)
-        : renderYouTubeBadges(badgesTag);
+        : platform === 'youtube'
+          ? renderYouTubeBadges(badgesTag)
+          : renderKickTikTokBadges(badgesTag, platform);
 
       const canMod = platform === 'twitch' && (meta.userId || meta.messageId);
       const userClickAttr = canMod
@@ -2951,8 +2953,6 @@
         if (!data.ok) {
           const plat = data.platform || (currentSessionUser?.kick ? 'kick' : currentSessionUser?.youtube ? 'youtube' : currentSessionUser?.tiktok ? 'tiktok' : 'twitch');
           addActivity(plat, 'Aviso al enviar mensaje', data.error || 'No se pudo enviar en esta plataforma');
-        } else if (data.results?.kick && currentSessionUser?.kick) {
-          addChatMessage('kick', currentSessionUser.kick.username || 'Tú', '#53FC18', text, '', '');
         }
       } catch (e) {
         const plat = currentSessionUser?.kick ? 'kick' : currentSessionUser?.youtube ? 'youtube' : currentSessionUser?.tiktok ? 'tiktok' : 'twitch';
@@ -3160,7 +3160,7 @@
       backendWs.onmessage = (event) => {
         const data = JSON.parse(event.data);
         if (data.type === 'chat' && ['youtube', 'kick', 'tiktok'].includes(data.platform)) {
-          addChatMessage(data.platform, data.user, data.color, data.text, '', '');
+          addChatMessage(data.platform, data.user, data.color, data.text, '', data.badges || []);
         } else if (data.type === 'activity') {
           addActivity(data.platform, data.title, data.detail);
         } else if (data.type === 'yt_status') {
@@ -3703,7 +3703,6 @@
           const kkInput = document.getElementById('kickChannelDisplay');
           if (kkInput) kkInput.value = me.kick.username || 'Conectado';
           setPlatformLed('kick', false);
-          connectKickLive(true);
         } else {
           document.getElementById('linkKickBtn').style.display = 'inline-flex';
           setPlatformLed('kick', false);
@@ -3728,7 +3727,8 @@
             twInput.placeholder = 'sin vincular';
           }
         }
-        connectBackend();
+                connectBackend();
+        if (me.kick) connectKickLive(true);
         startStreamStatusTracker();
 
       } catch (e) {
