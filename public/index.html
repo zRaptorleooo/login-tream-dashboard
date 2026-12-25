@@ -1907,6 +1907,71 @@
     .btn-ghost:active, .filter-chip:active, .plat-action-btn:active {
       transform: scale(0.96) !important;
     }
+    /* ================= ACABADO VISUAL STUDIO ULTRA ================= */
+    .panel {
+      position: relative;
+      background: linear-gradient(180deg, rgba(24, 24, 38, 0.82) 0%, rgba(12, 12, 20, 0.92) 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
+    }
+
+    /* Halo superior sutil en cada panel */
+    .chat-panel::before,
+    .activity-panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 12%;
+      right: 12%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(192, 132, 252, 0.65), rgba(37, 244, 238, 0.55), transparent);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Mensajes y alertas con mejor contraste y color por plataforma */
+    .chat-msg {
+      padding: 7px 10px !important;
+      border-radius: 10px !important;
+      background: rgba(255, 255, 255, 0.028) !important;
+      border: 1px solid rgba(255, 255, 255, 0.05) !important;
+      border-left-width: 3px !important;
+    }
+
+    .chat-msg.plat-border-tw { border-left-color: #9146FF !important; }
+    .chat-msg.plat-border-yt { border-left-color: #FF0033 !important; }
+    .chat-msg:has(.platform-badge.kick) { border-left-color: #53FC18 !important; }
+    .chat-msg:has(.platform-badge.tiktok) { border-left-color: #25F4EE !important; }
+
+    .activity-card {
+      border-radius: 11px !important;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+    }
+
+    /* Pulso suave en los iconos de estado vacío */
+    @keyframes emptyIconFloat {
+      0%, 100% { transform: translateY(0); box-shadow: 0 0 14px rgba(168, 85, 247, 0.22); }
+      50% { transform: translateY(-4px); box-shadow: 0 0 22px rgba(168, 85, 247, 0.42); }
+    }
+    .empty-state-icon {
+      animation: emptyIconFloat 3.2s ease-in-out infinite;
+    }
+
+    /* Barra inferior de escritura más integrada y moderna */
+    .chat-input-bar {
+      background: linear-gradient(180deg, rgba(16, 16, 24, 0.88) 0%, rgba(10, 10, 16, 0.98) 100%) !important;
+      border-top: 1px solid rgba(192, 132, 252, 0.22) !important;
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.4) !important;
+    }
+
+    /* Chips de filtro con brillo activo */
+    .filter-chip.active {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.32) 0%, rgba(109, 40, 217, 0.24) 100%) !important;
+      border-color: rgba(192, 132, 252, 0.75) !important;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.32) !important;
+    }
 
   </style>
 </head>
