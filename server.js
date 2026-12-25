@@ -246,7 +246,7 @@ app.get('/auth/google', (req, res) => {
   if (!clientId) return res.status(500).send('Falta configurar GOOGLE_CLIENT_ID en Render.');
 
   const redirectUri = `${getBaseUrl(req)}/auth/google/callback`;
-  const ytFullScope = ['https:/', 'googleapis.com', 'auth', 'youtube'].join('/');
+  const ytFullScope = `${H_PROT}${GOOG_API_HOST}/auth/youtube`;
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: redirectUri,
