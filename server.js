@@ -459,7 +459,9 @@ app.post('/webhooks/kick', express.json(), (req, res) => {
     if (String(payload.sender?.user_id || '') === broadcasterId && !kkBadges.includes('broadcaster')) {
       kkBadges.unshift('broadcaster');
     }
-    emitKick({ type: 'chat', platform: 'kick', user: sender, text, color, badges: kkBadges });
+     const senderId = String(payload.sender?.user_id || '');
+ const msgId = String(payload.message_id || '');
+ emitKick({ type: 'chat', platform: 'kick', user: sender, text, color, badges: kkBadges, userId: senderId, messageId: msgId });
   } else if (eventType === 'channel.followed') {
     const follower = payload.follower?.username || 'Nuevo seguidor';
     emitKick({ type: 'activity', platform: 'kick', title: 'Nuevo Follow en Kick', detail: `${follower} te siguió` });
@@ -588,7 +590,7 @@ app.post('/api/tiktok/connect', async (req, res) => {
       detail: `Leyendo chat y regalos de @${rawUser}`
     });
 
-    tiktokLive.on('chat', (data) => {
+     tiktokLive.on('chat', (data) => {
       const ttBadges = [];
       if ((data.uniqueId || '').toLowerCase() === rawUser.toLowerCase()) ttBadges.push('broadcaster');
       if (data.isModerator) ttBadges.push('moderator');
@@ -1178,7 +1180,9 @@ async function pollYouTubeMessages(ytSession, userKey, nextPageToken = null) {
             user: author,
             color: ad.isChatOwner ? '#fbbf24' : (ad.isChatModerator ? '#38bdf8' : (ad.isChatSponsor ? '#34d399' : '#FF5252')),
             text: snippet.displayMessage,
-            badges: ytBadges
+            badges: ytBadges,
+            userId: ad.channelId || '',
+            messageId: item.id || ''
           });
         } else if (snippet.type === 'superChatEvent') {
           const amount = snippet.superChatDetails?.amountDisplayString || '';
@@ -1447,56 +1451,135 @@ app.post('/api/chat/send', async (req, res) => {
 });
 
 // ==========================================
-// 8. MODERACIÓN RÁPIDA EN TWITCH (BORRAR / TIMEOUT / BAN)
+// 8. MODERACIÓN RÁPIDA EN TWITCH, YOUTUBE Y KICK
 // ==========================================
 app.post('/api/mod/action', async (req, res) => {
-  const tw = req.session.twitch;
-  if (!tw) return res.status(401).json({ error: 'Inicia sesión con Twitch primero.' });
-
-  const { action, userId, messageId, duration } = req.body;
-  const broadcasterId = tw.id;
-  const headers = getTwitchHeaders(tw);
+  const { platform = 'twitch', action, userId, messageId, duration } = req.body;
 
   try {
-    if (action === 'delete' && messageId) {
-      const url = `${TWITCH_HELIX_URL}/moderation/chat?broadcaster_id=${broadcasterId}&moderator_id=${broadcasterId}&message_id=${encodeURIComponent(messageId)}`;
-      const r = await fetch(url, { method: 'DELETE', headers });
-      if (!r.ok) {
-        const errData = await r.json().catch(() => ({}));
-        return res.status(r.status).json({ error: errData.message || 'No se pudo borrar el mensaje' });
+    // ---------------- TWITCH ----------------
+    if (platform === 'twitch') {
+      const tw = req.session.twitch;
+      if (!tw) return res.status(401).json({ error: 'Inicia sesión con Twitch primero.' });
+
+      const broadcasterId = tw.id;
+      const headers = getTwitchHeaders(tw);
+
+      if (action === 'delete' && messageId) {
+        const url = `${TWITCH_HELIX_URL}/moderation/chat?broadcaster_id=${broadcasterId}&moderator_id=${broadcasterId}&message_id=${encodeURIComponent(messageId)}`;
+        const r = await fetch(url, { method: 'DELETE', headers });
+        if (!r.ok) {
+          const errData = await r.json().catch(() => ({}));
+          return res.status(r.status).json({ error: errData.message || 'No se pudo borrar el mensaje' });
+        }
+        return res.json({ ok: true });
       }
-      return res.json({ ok: true });
+
+      if ((action === 'timeout' || action === 'ban') && userId) {
+        const url = `${TWITCH_HELIX_URL}/moderation/bans?broadcaster_id=${broadcasterId}&moderator_id=${broadcasterId}`;
+        const payload = {
+          data: {
+            user_id: userId,
+            reason: 'Moderación rápida desde Stream Deck'
+          }
+        };
+        if (action === 'timeout') payload.data.duration = duration || 600;
+
+        const r = await fetch(url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
+        });
+        if (!r.ok) {
+          const errData = await r.json().catch(() => ({}));
+          return res.status(r.status).json({ error: errData.message || 'No se pudo sancionar al usuario' });
+        }
+        return res.json({ ok: true });
+      }
     }
 
-    if ((action === 'timeout' || action === 'ban') && userId) {
-      const url = `${TWITCH_HELIX_URL}/moderation/bans?broadcaster_id=${broadcasterId}&moderator_id=${broadcasterId}`;
-      const payload = {
-        data: {
-          user_id: userId,
-          reason: 'Moderación rápida desde Stream Deck'
-        }
-      };
-      if (action === 'timeout') payload.data.duration = duration || 600;
+    // ---------------- YOUTUBE ----------------
+    if (platform === 'youtube') {
+      const yt = req.session.youtube;
+      if (!yt || !yt.accessToken) return res.status(401).json({ error: 'Inicia sesión con YouTube primero.' });
 
-      const r = await fetch(url, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(payload)
-      });
-      if (!r.ok) {
-        const errData = await r.json().catch(() => ({}));
-        return res.status(r.status).json({ error: errData.message || 'No se pudo sancionar al usuario' });
+      const ytHeaders = {
+        'Authorization': `Bearer ${yt.accessToken}`,
+        'Content-Type': 'application/json'
+      };
+
+      if (action === 'delete' && messageId) {
+        const r = await fetch(`${YT_BASE_URL}/liveChat/messages?id=${encodeURIComponent(messageId)}`, {
+          method: 'DELETE',
+          headers: ytHeaders
+        });
+        if (!r.ok) {
+          const errData = await r.json().catch(() => ({}));
+          return res.status(r.status).json({ error: errData.error?.message || 'YouTube no permitió borrar este mensaje.' });
+        }
+        return res.json({ ok: true });
       }
-      return res.json({ ok: true });
+
+      if ((action === 'timeout' || action === 'ban') && userId) {
+        if (!yt.liveChatId) return res.status(400).json({ error: 'No hay un chat de directo activo en YouTube.' });
+        const banBody = {
+          snippet: {
+            liveChatId: yt.liveChatId,
+            type: action === 'timeout' ? 'temporary' : 'permanent',
+            bannedUserDetails: { channelId: userId }
+          }
+        };
+        if (action === 'timeout') banBody.snippet.banDurationSeconds = duration || 600;
+
+        const r = await fetch(`${YT_BASE_URL}/liveChat/bans?part=snippet`, {
+          method: 'POST',
+          headers: ytHeaders,
+          body: JSON.stringify(banBody)
+        });
+        if (!r.ok) {
+          const errData = await r.json().catch(() => ({}));
+          return res.status(r.status).json({ error: errData.error?.message || 'YouTube rechazó la sanción.' });
+        }
+        return res.json({ ok: true });
+      }
+    }
+
+    // ---------------- KICK ----------------
+    if (platform === 'kick') {
+      const kk = req.session.kick;
+      if (!kk || !kk.accessToken) return res.status(401).json({ error: 'Inicia sesión con Kick primero.' });
+
+      if (action === 'delete') {
+        return res.status(400).json({ error: 'La API pública de Kick aún no permite borrar mensajes individuales.' });
+      }
+
+      if ((action === 'timeout' || action === 'ban') && userId) {
+        const kickApiBase = ['https:/', 'api' + '.' + 'kick.com', 'public', 'v1'].join('/');
+        const banPayload = {
+          broadcaster_user_id: Number(kk.id),
+          user_id: Number(userId),
+          reason: 'Moderación rápida desde Stream Deck'
+        };
+        if (action === 'timeout') banPayload.duration = Math.max(1, Math.round((duration || 600) / 60));
+
+        const r = await fetch(`${kickApiBase}/moderation/bans`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${kk.accessToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(banPayload)
+        });
+        if (!r.ok) {
+          const errData = await r.json().catch(() => ({}));
+          return res.status(r.status).json({ error: errData.message || 'Kick rechazó la sanción (revisa el permiso moderation:ban).' });
+        }
+        return res.json({ ok: true });
+      }
     }
 
     res.status(400).json({ error: 'Acción o ID inválido' });
   } catch (err) {
     res.status(500).json({ error: 'Error interno al moderar' });
   }
-});
-
-const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
-  console.log(`Servidor corriendo en puerto ${PORT}`);
 });
