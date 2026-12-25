@@ -5,6 +5,13 @@ const http = require('http');
 const WebSocket = require('ws');
 const path = require('path');
 
+let WebcastPushConnection = null;
+try {
+  WebcastPushConnection = require('tiktok-live-connector').WebcastPushConnection;
+} catch (e) {
+  console.warn('tiktok-live-connector no disponible aún:', e.message);
+}
+
 const app = express();
 const server = http.createServer(app);
 const wss = new WebSocket.Server({ server });
@@ -23,7 +30,7 @@ const sessionParser = session({
 });
 
 app.use(sessionParser);
-app.use(express.static(path.join(__dirname, 'public')));
+(path.join(__dirname, 'public')));
 
 // URLs construidas por partes para evitar recortes
 const H_PROT = 'https' + '://';
