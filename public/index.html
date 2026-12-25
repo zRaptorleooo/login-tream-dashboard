@@ -3489,6 +3489,42 @@
         if (btn) btn.disabled = false;
       }
     }
+    async function connectTikTokLive() {
+      const input = document.getElementById('tiktokUserInput');
+      const username = (input?.value || '').trim().replace(/^@/, '');
+      if (!username) {
+        addActivity('tiktok', 'Aviso TikTok', 'Escribe tu @usuario de TikTok primero');
+        return;
+      }
+      localStorage.setItem('saved_tiktok_user', username);
+      const btn = document.getElementById('btnConnectTT');
+      const label = document.getElementById('ttBtnLabel');
+      btn.disabled = true;
+      label.textContent = 'Conectando...';
+
+      try {
+        const res = await fetch('/api/tiktok/connect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          addActivity('tiktok', 'Aviso TikTok Live', data.error || 'No se pudo conectar');
+          label.textContent = 'Activar TikTok';
+          setPlatformLed('tiktok', false);
+        } else {
+          label.textContent = 'TikTok Activo';
+          setPlatformLed('tiktok', true);
+        }
+      } catch (e) {
+        addActivity('tiktok', 'Error de red', 'No se pudo conectar con TikTok Live');
+        label.textContent = 'Activar TikTok';
+        setPlatformLed('tiktok', false);
+      } finally {
+        btn.disabled = false;
+      }
+    }
 
     window.addEventListener('DOMContentLoaded', async () => {
       const params = new URLSearchParams(window.location.search);
