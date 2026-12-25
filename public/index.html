@@ -2086,10 +2086,10 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h6v7l6-7h6l-7 8 7 10h-6l-6-8v8H3V3z"/></svg>
           <span>Vincular Kick</span>
         </a>
-        <span id="kickConnectedBadge" class="btn-kk plat-action-btn" style="display:none;">
+        <button id="kickConnectedBadge" class="btn-kk has-tip plat-action-btn" data-tip="Conecta el chat y alertas en vivo de tu canal de Kick" onclick="connectKickLive()" style="display:none;">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h6v7l6-7h6l-7 8 7 10h-6l-6-8v8H3V3z"/></svg>
-          <span>Kick Activo</span>
-        </span>
+          <span id="kkBtnLabel">Activar Kick</span>
+        </button>
         <div class="input-wrapper">
           <span class="input-prefix">kick.com</span>
           <input type="text" id="kickChannelDisplay" placeholder="sin vincular" readonly style="cursor:default;color:var(--text-primary);" />
@@ -3460,40 +3460,33 @@
       new MutationObserver(syncLed).observe(timerEl, { childList: true, characterData: true, subtree: true });
     })();
 
-    async function connectTikTokLive() {
-      const input = document.getElementById('tiktokUserInput');
-      const username = (input?.value || '').trim().replace(/^@/, '');
-      if (!username) {
-        addActivity('tiktok', 'Aviso TikTok', 'Escribe tu @usuario de TikTok primero');
-        return;
-      }
-      localStorage.setItem('saved_tiktok_user', username);
-      const btn = document.getElementById('btnConnectTT');
-      const label = document.getElementById('ttBtnLabel');
-      btn.disabled = true;
-      label.textContent = 'Conectando...';
+    async function connectKickLive() {
+      const btn = document.getElementById('kickConnectedBadge');
+      const label = document.getElementById('kkBtnLabel');
+      if (btn) btn.disabled = true;
+      if (label) label.textContent = 'Conectando...';
 
       try {
-        const res = await fetch('/api/tiktok/connect', {
+        const res = await fetch('/api/kick/connect', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username })
+          headers: { 'Content-Type': 'application/json' }
         });
         const data = await res.json();
         if (!res.ok) {
-          addActivity('tiktok', 'Aviso TikTok Live', data.error || 'No se pudo conectar');
-          label.textContent = 'Activar TikTok';
-          setPlatformLed('tiktok', false);
+          addActivity('kick', 'Aviso Kick Live', data.error || 'No se pudo activar');
+          if (label) label.textContent = 'Activar Kick';
+          setPlatformLed('kick', false);
         } else {
-          label.textContent = 'TikTok Activo';
-          setPlatformLed('tiktok', true);
+          if (label) label.textContent = 'Kick Activo';
+          setPlatformLed('kick', true);
+          addActivity('kick', 'Kick Conectado', `Leyendo chat y alertas en vivo de ${data.username || 'Kick'}`);
         }
       } catch (e) {
-        addActivity('tiktok', 'Error de red', 'No se pudo conectar con TikTok Live');
-        label.textContent = 'Activar TikTok';
-        setPlatformLed('tiktok', false);
+        addActivity('kick', 'Error de red', 'No se pudo conectar con Kick Live');
+        if (label) label.textContent = 'Activar Kick';
+        setPlatformLed('kick', false);
       } finally {
-        btn.disabled = false;
+        if (btn) btn.disabled = false;
       }
     }
 
