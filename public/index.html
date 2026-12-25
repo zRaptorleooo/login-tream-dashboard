@@ -1552,17 +1552,26 @@
         width: 100% !important;
       }
       #platformsGroup .plat-action-btn {
-        width: 130px !important;
-        min-width: 130px !important;
-        max-width: 130px !important;
-        height: 34px !important;
-        padding: 0 8px !important;
-        font-size: 11.5px !important;
-        justify-content: center !important;
+        width: 128px !important;
+        min-width: 128px !important;
+        max-width: 128px !important;
+        height: 33px !important;
+        padding: 0 10px 0 12px !important;
+        font-size: 11px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 7px !important;
         white-space: nowrap !important;
         flex-shrink: 0 !important;
         box-sizing: border-box !important;
       }
+      #platformsGroup .plat-action-btn svg {
+        width: 14px !important;
+        height: 14px !important;
+        flex-shrink: 0 !important;
+      }
+
       #platformsGroup .input-wrapper {
         flex: 1 1 auto !important;
         width: 100% !important;
@@ -1625,33 +1634,43 @@
         flex-shrink: 0 !important;
       }
 
-      /* 3. Encabezados del Chat y Feed de Actividades más compactos */
+      /* 3. Encabezados del Chat y Feed de Actividades 100% dentro del ancho móvil */
       .panel-header {
-        padding: 8px 10px !important;
-        gap: 6px !important;
+        padding: 7px 8px !important;
+        gap: 4px !important;
+        overflow: hidden !important;
       }
       .panel-title {
-        font-size: 13px !important;
-        gap: 6px !important;
+        font-size: 11.5px !important;
+        line-height: 1.15 !important;
+        gap: 5px !important;
+        min-width: 0 !important;
+      }
+      .panel-title svg {
+        width: 14px !important;
+        height: 14px !important;
+        flex-shrink: 0 !important;
       }
       .status-pill,
       .chat-status-pill,
       .activity-status-pill {
-        padding: 3px 8px !important;
-        font-size: 11px !important;
-        gap: 5px !important;
-        max-width: 145px !important;
+        padding: 3px 6px !important;
+        font-size: 10px !important;
+        gap: 4px !important;
+        max-width: 118px !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
         white-space: nowrap !important;
+        flex-shrink: 1 !important;
       }
       #btnToggleTTS,
       #btnClearChat,
       #btnToggleSound,
       #btnClearActivity {
-        padding: 4px 8px !important;
-        font-size: 11px !important;
-        height: 28px !important;
+        padding: 0 6px !important;
+        font-size: 10px !important;
+        height: 25px !important;
+        flex-shrink: 0 !important;
       }
 
       /* 4. Barra inferior de escribir mensaje más espaciosa */
