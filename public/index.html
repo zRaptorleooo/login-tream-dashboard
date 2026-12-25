@@ -2933,8 +2933,6 @@
       const text = input.value.trim();
       if (!text) return;
 
-      const sendTw = document.getElementById('toggleSendTw').classList.contains('active-tw');
-      const sendYt = document.getElementById('toggleSendYt').classList.contains('active-yt');
       input.value = '';
       document.getElementById('emotePicker').classList.remove('open');
 
@@ -2942,14 +2940,16 @@
         const res = await fetch('/api/chat/send', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: text, platforms: { twitch: sendTw, youtube: sendYt } })
+          body: JSON.stringify({ message: text })
         });
         const data = await res.json();
         if (!data.ok) {
-          addActivity('twitch', 'No se pudo enviar el mensaje', data.error || 'Revisa los permisos de tu cuenta');
+          const plat = data.platform || (currentSessionUser?.kick ? 'kick' : currentSessionUser?.youtube ? 'youtube' : currentSessionUser?.tiktok ? 'tiktok' : 'twitch');
+          addActivity(plat, 'Aviso al enviar mensaje', data.error || 'No se pudo enviar en esta plataforma');
         }
       } catch (e) {
-        addActivity('twitch', 'Error de envío', 'No se pudo contactar con el servidor');
+        const plat = currentSessionUser?.kick ? 'kick' : currentSessionUser?.youtube ? 'youtube' : currentSessionUser?.tiktok ? 'tiktok' : 'twitch';
+        addActivity(plat, 'Error de envío', 'No se pudo contactar con el servidor');
       }
     }
 
