@@ -132,6 +132,8 @@ app.get('/privacy', (req, res) => {
     <p>Authentication tokens are stored exclusively in encrypted server-side HTTP-only sessions used to maintain your active dashboard connection. All traffic is encrypted via HTTPS.</p>
     <h2>4. Data Retention and Revocation</h2>
     <p>You may log out at any time using the "Salir" (Log Out) button on the dashboard, which immediately destroys your active session. You can also revoke Stream Deck Pro's access at any time from your TikTok, Twitch, YouTube, or Kick account security settings.</p>
+    <h2>4b. Google & YouTube API Services Disclosure</h2>
+    <p>Stream Deck Pro's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://google.com" target="_blank">Google API Services User Data Policy</a>, including the Limited Use requirements. We only access YouTube Live Chat and broadcast metadata while you actively use the dashboard.</p>
     <h2>5. Contact Us</h2>
     <p>If you have questions about this Privacy Policy or data deletion, return to <a href="/">Stream Deck Pro</a> or read our <a href="/terms">Terms of Service</a>.</p>
   </div>
@@ -142,6 +144,10 @@ app.get('/privacy', (req, res) => {
 app.get('/tiktokrsRcWgGONp9Rd1gI4lBI0P7cs4nTw7bm.txt', (req, res) => {
   res.type('text/plain').send('tiktok-developers-site-verification=GPN5BHNhwlxuOa62jjsuNzDlOJZz5KxW');
 });
+app.get('/googlec47f0b91894ceb20.html', (req, res) => {
+  res.type('text/html').send('google-site-verification: googlec47f0b91894ceb20.html');
+});
+
 
 // ==========================================
 // 0. RUTAS DE INICIO DE SESIÓN (OAUTH2)
