@@ -1395,6 +1395,48 @@
     body:not(.logged-out) .activity-panel {
       animation: panelRevealUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
     }
+    /* ================= CUADRÍCULA 2x2 DE PLATAFORMAS + COLORES KICK Y TIKTOK ================= */
+    @media (min-width: 769px) {
+      #platformsGroup {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 12px !important;
+        align-items: center;
+      }
+      #platformsGroup .plat-row-item {
+        width: 100%;
+      }
+      /* Orden: Columna 1 (Twitch arriba, YT abajo) | Columna 2 (Kick arriba, TikTok abajo) */
+      #platformsGroup .plat-tw { grid-column: 1; grid-row: 1; }
+      #platformsGroup .plat-yt { grid-column: 1; grid-row: 2; }
+      #platformsGroup .plat-kk { grid-column: 2; grid-row: 1; }
+      #platformsGroup .plat-tt { grid-column: 2; grid-row: 2; }
+    }
+
+    /* Botón Kick Neón Verde */
+    .btn-kk {
+      background: linear-gradient(135deg, #53FC18 0%, #22c55e 60%, #15803d 100%) !important;
+      border: 1px solid rgba(187, 247, 208, 0.75) !important;
+      color: #052e16 !important;
+      font-weight: 800 !important;
+      box-shadow: 0 0 16px rgba(83, 252, 24, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+    }
+    .btn-kk:hover {
+      box-shadow: 0 0 24px rgba(83, 252, 24, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+    }
+
+    /* Botón TikTok Neón Cian/Fucsia */
+    .btn-tt {
+      background: linear-gradient(135deg, #25F4EE 0%, #06b6d4 50%, #fe2c55 100%) !important;
+      border: 1px solid rgba(165, 243, 252, 0.75) !important;
+      color: #ffffff !important;
+      font-weight: 800 !important;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 0 16px rgba(37, 244, 238, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+    }
+    .btn-tt:hover {
+      box-shadow: 0 0 24px rgba(254, 44, 85, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+    }
 
   </style>
 </head>
