@@ -1077,7 +1077,9 @@
       background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
       transform: skewX(-22deg);
       transition: left 0.55s ease;
+      pointer-events: none;
     }
+
     .login-btn.twitch:hover::after, .login-btn.youtube:hover::after {
       left: 140%;
     }
@@ -3042,10 +3044,22 @@
       if (activityList.children.length > 60) activityList.removeChild(activityList.lastChild);
     }
 
+    let currentSessionUser = null;
+
     function connectTwitch(manualClick = false) {
       if (!manualClick && (!currentSessionUser || !currentSessionUser.twitch)) {
         return;
       }
+      const input = document.getElementById('channelInput');
+      const channel = (input?.value || '').trim().toLowerCase().replace(/^#/, '');
+      if (!channel) return;
+      localStorage.setItem('saved_twitch_channel', channel);
+
+      if (ws) {
+        ws.onclose = null;
+        ws.close();
+      }
+      clearTimeout(reconnectTimer);
 
       chatList.innerHTML = '';
       document.getElementById('channelLabel').textContent = `#${channel}`;
