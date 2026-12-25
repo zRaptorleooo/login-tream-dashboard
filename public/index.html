@@ -3197,9 +3197,12 @@
     }
 
     async function logoutSession() {
+      localStorage.removeItem('saved_twitch_channel');
+      localStorage.removeItem('saved_tiktok_user');
       await fetch('/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
       location.href = '/';
     }
+
       const svgNs = ['http:/', 'www.w3.org', '2000', 'svg'].join('/');
       const iconSvg = `<svg xmlns="${svgNs}" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#9146FF"/><stop offset="100%" stop-color="#FF0033"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#111118" stroke="url(#g)" stroke-width="4"/><path d="M35 10L16 35h15l-2 19 19-25H33l2-19z" fill="none" stroke="#e9d5ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
       document.getElementById('appFavicon').href = 'data:image/svg+xml,' + encodeURIComponent(iconSvg);
@@ -3726,22 +3729,28 @@
           setPlatformLed('kick', false);
         }
 
-        const savedTt = me.tiktok?.username || localStorage.getItem('saved_tiktok_user') || '';
-        if (savedTt) {
-          document.getElementById('tiktokUserInput').value = savedTt;
+        const ttInput = document.getElementById('tiktokUserInput');
+        if (ttInput) {
+          ttInput.value = me.tiktok?.username || '';
         }
 
         applySavedDesktopWidth();
         loadTwitchBadges();
         loadUserTwitchEmotes();
 
-        const savedChannel = me.twitch?.login || localStorage.getItem('saved_twitch_channel') || DEFAULT_TWITCH_CHANNEL;
-        if (savedChannel && savedChannel !== 'tu_canal_aqui') {
-          document.getElementById('channelInput').value = savedChannel;
+        const twInput = document.getElementById('channelInput');
+        if (me.twitch?.login) {
+          if (twInput) twInput.value = me.twitch.login;
           connectTwitch();
+        } else {
+          if (twInput) {
+            twInput.value = '';
+            twInput.placeholder = 'sin vincular';
+          }
         }
         connectBackend();
-                startStreamStatusTracker();
+        startStreamStatusTracker();
+
       } catch (e) {
         document.getElementById('loginScreen').style.display = 'flex';
       }
