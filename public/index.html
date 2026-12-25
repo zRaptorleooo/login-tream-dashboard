@@ -3026,28 +3026,29 @@
       backendWs.onclose = () => setTimeout(connectBackend, 4000);
     }
 
+    function simulateEvents() {
+      try {
+        setPlatformLed('twitch', true);
+        setPlatformLed('youtube', true);
+        setPlatformLed('kick', true);
+        setPlatformLed('tiktok', true);
 
+        addChatMessage('twitch', 'ViewerTwitch', '#a855f7', 'Probando chat de Twitch LUL', '', '');
+        addChatMessage('youtube', 'ViewerYT', '#ff4d6d', 'Saludos desde YouTube 🔥', '', '');
+        addChatMessage('kick', 'ViewerKick', '#53FC18', '¡Vamooos ese directo en Kick! 💚', '', '');
+        addChatMessage('tiktok', 'ViewerTikTok', '#25F4EE', '¡Hola desde el live de TikTok! ✨', '', '');
 
- function simulateEvents() {
-   try {
-     addChatMessage('twitch', 'ViewerTwitch', '#a855f7', 'Probando chat de Twitch LUL', '', '');
-     addChatMessage('youtube', 'ViewerYT', '#ff4d6d', 'Saludos desde YouTube 🔥', '', '');
-     addChatMessage('kick', 'ViewerKick', '#53FC18', '¡Vamooos ese directo en Kick! 💚', '', '');
-     addChatMessage('tiktok', 'ViewerTikTok', '#25F4EE', '¡Hola desde el live de TikTok! ✨', '', '');
-
-     addActivity('twitch', 'Nuevo Follow', 'NuevoSeguidor te ha seguido');
-     addActivity('twitch', '¡500 Bits!', 'AlexPro: ¡Buen stream!');
-     addActivity('twitch', 'Canje: NekoArc', 'ViewerTwitch canjeó (400 pts)');
-     addActivity('twitch', '¡Raid Entrante!', 'StreamerAmigo llegó con 45 viewers');
-     addActivity('youtube', 'Super Chat $5.00', 'FanYT: ¡Sigue así!');
-     addActivity('kick', 'Nueva Sub en Kick', 'KickFan se suscribió al canal');
-     addActivity('tiktok', 'Regalo TikTok (100 💎)', 'TikTokFan envió 1x Rosa Galáctica');
-   } catch (err) {
-     console.error('Error en Probar:', err);
-   }
- }
-
-
+        addActivity('twitch', 'Nuevo Follow', 'NuevoSeguidor te ha seguido');
+        addActivity('twitch', '¡500 Bits!', 'AlexPro: ¡Buen stream!');
+        addActivity('twitch', 'Canje: NekoArc', 'ViewerTwitch canjeó (400 pts)');
+        addActivity('twitch', '¡Raid Entrante!', 'StreamerAmigo llegó con 45 viewers');
+        addActivity('youtube', 'Super Chat $5.00', 'FanYT: ¡Sigue así!');
+        addActivity('kick', 'Nueva Sub en Kick', 'KickFan se suscribió al canal');
+        addActivity('tiktok', 'Regalo TikTok (100 💎)', 'TikTokFan envió 1x Rosa Galáctica');
+      } catch (err) {
+        console.error('Error en Probar:', err);
+      }
+    }
 
     function escapeHtml(text) {
       const div = document.createElement('div');
@@ -3418,6 +3419,18 @@
       if (el) el.classList.toggle('is-live', !!isLive);
     }
 
+    // Sincronizar automáticamente el LED de Twitch con el estado real del cronómetro (Offline vs En Vivo)
+    (function watchTwitchLiveLed() {
+      const timerEl = document.getElementById('streamTimerText');
+      if (!timerEl) return;
+      const syncLed = () => {
+        const txt = (timerEl.textContent || '').trim().toLowerCase();
+        setPlatformLed('twitch', txt !== '' && txt !== 'offline');
+      };
+      syncLed();
+      new MutationObserver(syncLed).observe(timerEl, { childList: true, characterData: true, subtree: true });
+    })();
+
     async function connectTikTokLive() {
       const input = document.getElementById('tiktokUserInput');
       const username = (input?.value || '').trim().replace(/^@/, '');
@@ -3485,7 +3498,7 @@
 
         if (me.twitch) {
           if (btnTw) btnTw.style.display = 'inline-flex';
-          setPlatformLed('twitch', true);
+          setPlatformLed('twitch', false);
         } else {
           if (linkTw) linkTw.style.display = 'inline-flex';
           setPlatformLed('twitch', false);
@@ -3505,7 +3518,7 @@
           document.getElementById('kickConnectedBadge').style.display = 'inline-flex';
           const kkInput = document.getElementById('kickChannelDisplay');
           if (kkInput) kkInput.value = me.kick.username || 'Conectado';
-          setPlatformLed('kick', true);
+          setPlatformLed('kick', false);
         } else {
           document.getElementById('linkKickBtn').style.display = 'inline-flex';
           setPlatformLed('kick', false);
