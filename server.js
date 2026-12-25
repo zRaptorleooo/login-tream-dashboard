@@ -1356,6 +1356,7 @@ app.post('/api/chat/send', async (req, res) => {
       errorPlatform = 'twitch';
     }
   }
+
   // 2. Enviar a Kick (solo si inició sesión con Kick)
   if (kk && kk.accessToken) {
     try {
@@ -1400,7 +1401,6 @@ app.post('/api/chat/send', async (req, res) => {
       }
     }
   }
-
 
   // 3. Enviar a YouTube (solo si inició sesión con YouTube)
   if (yt) {
