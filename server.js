@@ -62,17 +62,33 @@ function getTwitchHeaders(twitchSession) {
     'Content-Type': 'application/json'
   };
 }
-
+// Verificación de dominio/URL de TikTok Developers + Términos y Privacidad
+app.get('/tiktokGPN5BHNhwlxuOa62jjsuNzDlOJZz5KxW.txt', (req, res) => {
+  res.type('text/plain').send('tiktok-developers-site-verification=GPN5BHNhwlxuOa62jjsuNzDlOJZz5KxW');
+});
+app.get('/tiktok-developers-site-verification=GPN5BHNhwlxuOa62jjsuNzDlOJZz5KxW.txt', (req, res) => {
+  res.type('text/plain').send('tiktok-developers-site-verification=GPN5BHNhwlxuOa62jjsuNzDlOJZz5KxW');
+});
+app.get('/terms', (req, res) => {
+  res.send('<h1>Términos de Servicio - Stream Deck Pro</h1><p>Herramienta gratuita de lectura de chat y alertas en vivo para creadores de contenido.</p>');
+});
+app.get('/privacy', (req, res) => {
+  res.send('<h1>Política de Privacidad - Stream Deck Pro</h1><p>Solo utilizamos tu sesión OAuth para mostrar tu chat y alertas en tiempo real. No almacenamos ni compartimos datos personales.</p>');
+});
 // ==========================================
 // 0. RUTAS DE INICIO DE SESIÓN (OAUTH2)
 // ==========================================
 app.get('/api/me', (req, res) => {
   const tw = req.session.twitch || null;
   const yt = req.session.youtube || null;
+  const kk = req.session.kick || null;
+  const tt = req.session.tiktok || null;
   res.json({
-    authenticated: !!(tw || yt),
+    authenticated: !!(tw || yt || kk || tt),
     twitch: tw ? { id: tw.id, login: tw.login, displayName: tw.displayName, avatar: tw.avatar } : null,
-    youtube: yt ? { id: yt.id, title: yt.title, avatar: yt.avatar, connected: !!yt.liveChatId } : null
+    youtube: yt ? { id: yt.id, title: yt.title, avatar: yt.avatar, connected: !!yt.liveChatId } : null,
+    kick: kk ? { id: kk.id, slug: kk.slug, username: kk.username, avatar: kk.avatar } : null,
+    tiktok: tt ? { id: tt.id, username: tt.username, displayName: tt.displayName, avatar: tt.avatar } : null
   });
 });
 
@@ -227,6 +243,180 @@ app.post('/auth/logout', (req, res) => {
   else if (platform === 'youtube') delete req.session.youtube;
   else req.session.destroy(() => {});
   res.json({ ok: true });
+});
+// ==========================================
+// AUTENTICACIÓN UNIVERSAL KICK (OAUTH2 + PKCE)
+// ==========================================
+const crypto = require('crypto');
+
+app.get('/auth/kick', (req, res) => {
+  const clientId = (process.env.KICK_CLIENT_ID || '').trim();
+  if (!clientId) return res.status(500).send('Falta configurar KICK_CLIENT_ID en Render.');
+
+  const verifier = crypto.randomBytes(32).toString('base64url');
+  const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
+  const state = crypto.randomBytes(16).toString('hex');
+
+  req.session.kickOAuth = { verifier, state };
+  const redirectUri = `${getBaseUrl(req)}/auth/kick/callback`;
+  const kickAuthBase = ['https:/', 'kick.com', 'oauth', 'authorize'].join('/');
+
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    response_type: 'code',
+    scope: 'user:read channel:read chat:write events:subscribe',
+    code_challenge: challenge,
+    code_challenge_method: 'S256',
+    state
+  });
+  res.redirect(`${kickAuthBase}?${params.toString()}`);
+});
+
+app.get('/auth/kick/callback', async (req, res) => {
+  const { code, error } = req.query;
+  const saved = req.session.kickOAuth;
+  if (error || !code || !saved) {
+    return res.redirect(`/?auth_error=${encodeURIComponent(error || 'kick_denied')}`);
+  }
+
+  try {
+    const clientId = (process.env.KICK_CLIENT_ID || '').trim();
+    const clientSecret = (process.env.KICK_CLIENT_SECRET || '').trim();
+    const redirectUri = `${getBaseUrl(req)}/auth/kick/callback`;
+    const kickTokenUrl = ['https:/', 'kick.com', 'oauth', 'token'].join('/');
+
+    const tokenRes = await fetch(kickTokenUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'authorization_code',
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: redirectUri,
+        code_verifier: saved.verifier,
+        code
+      })
+    });
+    const tokenData = await tokenRes.json();
+    if (!tokenData.access_token) {
+      return res.redirect('/?auth_error=kick_token_error');
+    }
+
+   const kickTokenUrl = ['https:/', 'kick.com', 'oauth', 'token'].join('/');
+    const userRes = await fetch(`${kickApiBase}/users`, {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` }
+    });
+    const userData = await userRes.json();
+    const u = (userData.data || [])[0] || {};
+
+    req.session.kick = {
+      accessToken: tokenData.access_token,
+      refreshToken: tokenData.refresh_token,
+      id: u.user_id || 'kick_user',
+      username: u.name || 'Usuario Kick',
+      slug: (u.name || '').toLowerCase(),
+      avatar: u.profile_picture || ''
+    };
+    delete req.session.kickOAuth;
+    res.redirect('/');
+  } catch (err) {
+    res.redirect('/?auth_error=kick_server_error');
+  }
+});
+
+// Webhook oficial de Kick para recibir chat y eventos en vivo
+app.post('/webhooks/kick', express.json(), (req, res) => {
+  const eventType = req.headers['kick-event-type'] || '';
+  const payload = req.body || {};
+
+  if (eventType === 'chat.message.sent') {
+    const sender = payload.sender?.username || 'UsuarioKick';
+    const text = payload.content || '';
+    const color = payload.sender?.identity?.color || '#53FC18';
+    broadcastToAll({ type: 'chat', platform: 'kick', user: sender, text, color, badges: [] });
+  } else if (eventType === 'channel.followed') {
+    const follower = payload.follower?.username || 'Nuevo seguidor';
+    broadcastToAll({ type: 'activity', platform: 'kick', title: 'Nuevo Follow en Kick', detail: `${follower} te siguió` });
+  } else if (eventType === 'channel.subscription.new' || eventType === 'channel.subscription.renewal') {
+    const subUser = payload.subscriber?.username || 'Suscriptor';
+    broadcastToAll({ type: 'activity', platform: 'kick', title: 'Nueva Sub en Kick', detail: `${subUser} se suscribió` });
+  } else if (eventType === 'channel.subscription.gifts') {
+    const gifter = payload.gifter?.username || 'Alguien';
+    const count = (payload.giftees || []).length || 1;
+    broadcastToAll({ type: 'activity', platform: 'kick', title: 'Subs Regaladas en Kick', detail: `${gifter} regaló ${count} subs` });
+  }
+  res.sendStatus(200);
+});
+
+// ==========================================
+// AUTENTICACIÓN UNIVERSAL TIKTOK (LOGIN KIT + LIVE)
+// ==========================================
+app.get('/auth/tiktok', (req, res) => {
+  const clientKey = (process.env.TIKTOK_CLIENT_KEY || '').trim();
+  if (!clientKey) return res.status(500).send('Falta configurar TIKTOK_CLIENT_KEY en Render.');
+
+  const csrfState = crypto.randomBytes(16).toString('hex');
+  req.session.tiktokState = csrfState;
+  const redirectUri = `${getBaseUrl(req)}/auth/tiktok/callback`;
+const ttAuthBase = ['https:/', 'www.tiktok.com', 'v2', 'auth', 'authorize'].join('/') + '/';
+
+  const params = new URLSearchParams({
+    client_key: clientKey,
+    scope: 'user.info.basic',
+    response_type: 'code',
+    redirect_uri: redirectUri,
+    state: csrfState
+  });
+  res.redirect(`${ttAuthBase}?${params.toString()}`);
+});
+
+app.get('/auth/tiktok/callback', async (req, res) => {
+  const { code, error } = req.query;
+  if (error || !code) {
+    return res.redirect(`/?auth_error=${encodeURIComponent(error || 'tiktok_denied')}`);
+  }
+
+  try {
+    const clientKey = (process.env.TIKTOK_CLIENT_KEY || '').trim();
+    const clientSecret = (process.env.TIKTOK_CLIENT_SECRET || '').trim();
+    const redirectUri = `${getBaseUrl(req)}/auth/tiktok/callback`;
+    const ttTokenUrl = ['https:/', 'tiktokapis.com', 'v2', 'oauth', 'token'].join('/') + '/';
+    const tokenRes = await fetch(ttTokenUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_key: clientKey,
+        client_secret: clientSecret,
+        code,
+        grant_type: 'authorization_code',
+        redirect_uri: redirectUri
+      })
+    });
+    const tokenData = await tokenRes.json();
+    if (!tokenData.access_token) {
+      return res.redirect('/?auth_error=tiktok_token_error');
+    }
+
+    const ttUserUrl = ['https:/', 'tiktokapis.com', 'v2', 'user', 'info'].join('/') + '/?fields=open_id,display_name,avatar_url,username';
+    const userRes = await fetch(ttUserUrl, {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` }
+    });
+    const userJson = await userRes.json();
+    const u = userJson.data?.user || {};
+
+    req.session.tiktok = {
+      accessToken: tokenData.access_token,
+      refreshToken: tokenData.refresh_token,
+      id: u.open_id || 'tt_user',
+      username: (u.username || u.display_name || '').replace(/^@/, ''),
+      displayName: u.display_name || u.username || 'Usuario TikTok',
+      avatar: u.avatar_url || ''
+    };
+    res.redirect('/');
+  } catch (err) {
+    res.redirect('/?auth_error=tiktok_server_error');
+  }
 });
 
 // ==========================================
