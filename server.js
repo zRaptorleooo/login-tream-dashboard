@@ -338,7 +338,7 @@ app.get('/auth/kick', (req, res) => {
     client_id: clientId,
     redirect_uri: redirectUri,
     response_type: 'code',
-    scope: 'user:read channel:read chat:write events:subscribe',
+    scope: 'user:read channel:read channel:write chat:write events:subscribe',
     code_challenge: challenge,
     code_challenge_method: 'S256',
     state
@@ -959,9 +959,10 @@ app.get('/api/stream/games', async (req, res) => {
 // ACTUALIZAR TÍTULO Y CATEGORÍA (TWITCH Y YOUTUBE)
 // ==========================================
 app.post('/api/stream/update', async (req, res) => {
-  const { title, gameId, updateTwitch, updateYouTube } = req.body || {};
+  const { title, gameId, gameName, updateTwitch, updateYouTube, updateKick } = req.body || {};
   const tw = req.session.twitch;
   const yt = req.session.youtube;
+  const kk = req.session.kick;
   const results = [];
 
   try {
@@ -1012,51 +1013,44 @@ app.post('/api/stream/update', async (req, res) => {
       results.push('YouTube');
     }
 
+    if (updateKick && kk && kk.accessToken) {
+      const kickApiBase = ['https:/', 'api' + '.' + 'kick.com', 'public', 'v1'].join('/');
+      const kkBody = {};
+      if (title && title.trim()) kkBody.stream_title = title.trim();
+
+      if (gameName && gameName.trim()) {
+        try {
+          const catRes = await fetch(`${kickApiBase}/categories?q=${encodeURIComponent(gameName.trim())}`, {
+            headers: { Authorization: `Bearer ${kk.accessToken}` }
+          });
+          if (catRes.ok) {
+            const catData = await catRes.json();
+            const firstCat = (catData.data || [])[0];
+            if (firstCat?.id) kkBody.category_id = Number(firstCat.id);
+          }
+        } catch (e) {}
+      }
+
+      if (Object.keys(kkBody).length > 0) {
+        const kkUpd = await fetch(`${kickApiBase}/channels`, {
+          method: 'PATCH',
+          headers: {
+            Authorization: `Bearer ${kk.accessToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(kkBody)
+        });
+        if (!kkUpd.ok) {
+          const err = await kkUpd.json().catch(() => ({}));
+          return res.status(kkUpd.status).json({ error: err.message || 'Error en Kick (pulsa Salir y vuelve a entrar con Kick para renovar permisos).' });
+        }
+        results.push('Kick');
+      }
+    }
+
     res.json({ ok: true, updated: results });
   } catch (err) {
     res.status(500).json({ error: 'Error interno al actualizar el stream.' });
-  }
-});
-
-app.post('/api/raid', async (req, res) => {
-  const tw = req.session.twitch;
-  if (!tw) return res.status(401).json({ error: 'Inicia sesión con Twitch primero.' });
-
-  try {
-    const targetUsername = (req.body.target || '').trim().toLowerCase();
-    if (!targetUsername) {
-      return res.status(400).json({ error: 'Escribe el nombre del canal destino.' });
-    }
-
-    const headers = getTwitchHeaders(tw);
-    const userRes = await fetch(`${TWITCH_HELIX_URL}/users?login=${encodeURIComponent(targetUsername)}`, { headers });
-    const userData = await userRes.json();
-
-    if (!userData.data || userData.data.length === 0) {
-      return res.status(404).json({ error: `No se encontró el canal "${targetUsername}".` });
-    }
-
-    const toBroadcasterId = userData.data[0].id;
-    const displayName = userData.data[0].display_name;
-
-    const raidUrl = `${TWITCH_HELIX_URL}/raids?from_broadcaster_id=${tw.id}&to_broadcaster_id=${toBroadcasterId}`;
-    const raidRes = await fetch(raidUrl, { method: 'POST', headers });
-    const raidData = await raidRes.json();
-
-    if (!raidRes.ok) {
-      return res.status(raidRes.status).json({ error: raidData.message || 'No se pudo iniciar la raid (¿estás en vivo?).' });
-    }
-
-    sendToUserClients(`tw_${tw.id}`, {
-      type: 'activity',
-      platform: 'twitch',
-      title: 'Raid Iniciada',
-      detail: `Enviando raid hacia ${displayName} (cuenta regresiva de 90s)`
-    });
-
-    res.json({ ok: true, target: displayName });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
   }
 });
 
