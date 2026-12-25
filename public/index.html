@@ -1759,10 +1759,9 @@
 
     @media (max-width: 768px) {
       /* Ocultar cápsulas redundantes en celular */
-      .panel-header > div:last-child > div {
+      .panel-header > div:last-child {
         display: none !important;
       }
-
       /* Fila 1: Offline + Stream | Fila 2: Botón Raid a la izquierda + barra completa */
       .raid-row {
         display: flex !important;
@@ -2105,21 +2104,6 @@
 
     <!-- Fila 4 en móvil (100% Raid) / Derecha en PC (Raid + Salir) -->
     <div class="control-group right" style="flex:0.65;">
-      <div class="raid-row">
-        <div class="stream-timer-pill" id="streamTimerPill" title="Duración del directo actual">
-          <span class="live-dot-pulse"></span>
-          <span id="streamTimerText">Offline</span>
-        </div>
-
-        <button class="btn-ghost" onclick="openStreamEditModal()" style="padding:7px 10px;font-size:12px;" title="Editar título y categoría del directo">✏️ Stream</button>
-
-        <div class="raid-bottom-line" style="display:flex;align-items:center;gap:6px;">
-          <button class="btn-ghost btn-raid-toggle" onclick="toggleRaidBar()" id="btnToggleRaid">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-            Raid
-          </button>
-
-          <div class="raid-drawer" id="raidControls">
       <div class="raid-row">
         <div class="stream-timer-pill" id="streamTimerPill" title="Duración del directo actual">
           <span class="live-dot-pulse"></span>
