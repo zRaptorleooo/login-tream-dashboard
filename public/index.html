@@ -2688,7 +2688,7 @@
       backendWs.onmessage = (event) => {
         const data = JSON.parse(event.data);
         if (data.type === 'chat' && ['youtube', 'kick', 'tiktok'].includes(data.platform)) {
-          addChatMessage(data.platform, data.user, data.color, data.text, '', data.badges || []);
+          addChatMessage(data.platform, data.user, data.color, data.text, '', '');
         } else if (data.type === 'activity') {
           addActivity(data.platform, data.title, data.detail);
         } else if (data.type === 'yt_status') {
@@ -2702,24 +2702,26 @@
     }
 
 
-    function simulateEvents() {
-      try {
-        addChatMessage('twitch', 'ViewerTwitch', '#a855f7', 'Probando chat de Twitch LUL', '', []);
-        addChatMessage('youtube', 'ViewerYT', '#ff4d6d', 'Saludos desde YouTube 🔥', '', []);
-        addChatMessage('kick', 'ViewerKick', '#53FC18', '¡Vamooos ese directo en Kick! 💚', '', []);
-        addChatMessage('tiktok', 'ViewerTikTok', '#25F4EE', '¡Hola desde el live de TikTok! ✨', '', []);
 
-        addActivity('twitch', 'Nuevo Follow', 'NuevoSeguidor te ha seguido');
-        addActivity('twitch', '¡500 Bits!', 'AlexPro: ¡Buen stream!');
-        addActivity('twitch', 'Canje: NekoArc', 'ViewerTwitch canjeó (400 pts)');
-        addActivity('twitch', '¡Raid Entrante!', 'StreamerAmigo llegó con 45 viewers');
-        addActivity('youtube', 'Super Chat $5.00', 'FanYT: ¡Sigue así!');
-        addActivity('kick', 'Nueva Sub en Kick', 'KickFan se suscribió al canal');
-        addActivity('tiktok', 'Regalo TikTok (100 💎)', 'TikTokFan envió 1x Rosa Galáctica');
-      } catch (err) {
-        console.error('Error en Probar:', err);
-      }
-    }
+ function simulateEvents() {
+   try {
+     addChatMessage('twitch', 'ViewerTwitch', '#a855f7', 'Probando chat de Twitch LUL', '', '');
+     addChatMessage('youtube', 'ViewerYT', '#ff4d6d', 'Saludos desde YouTube 🔥', '', '');
+     addChatMessage('kick', 'ViewerKick', '#53FC18', '¡Vamooos ese directo en Kick! 💚', '', '');
+     addChatMessage('tiktok', 'ViewerTikTok', '#25F4EE', '¡Hola desde el live de TikTok! ✨', '', '');
+
+     addActivity('twitch', 'Nuevo Follow', 'NuevoSeguidor te ha seguido');
+     addActivity('twitch', '¡500 Bits!', 'AlexPro: ¡Buen stream!');
+     addActivity('twitch', 'Canje: NekoArc', 'ViewerTwitch canjeó (400 pts)');
+     addActivity('twitch', '¡Raid Entrante!', 'StreamerAmigo llegó con 45 viewers');
+     addActivity('youtube', 'Super Chat $5.00', 'FanYT: ¡Sigue así!');
+     addActivity('kick', 'Nueva Sub en Kick', 'KickFan se suscribió al canal');
+     addActivity('tiktok', 'Regalo TikTok (100 💎)', 'TikTokFan envió 1x Rosa Galáctica');
+   } catch (err) {
+     console.error('Error en Probar:', err);
+   }
+ }
+
 
 
     function escapeHtml(text) {
