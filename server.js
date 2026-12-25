@@ -249,7 +249,7 @@ app.post('/auth/logout', (req, res) => {
   res.json({ ok: true });
 });
 // ==========================================
-// AUTENTICACIÓN UNIVERSAL KICK (OAUTH2 + PKCE)
+// AUTENTICACIÓN UNIVERSAL KICK (OAUTH2 + PKCE + CHAT)
 // ==========================================
 const crypto = require('crypto');
 
@@ -329,33 +329,40 @@ app.get('/auth/kick/callback', async (req, res) => {
   }
 });
 
-// Webhook oficial de Kick para recibir chat y eventos en vivo
 app.post('/webhooks/kick', express.json(), (req, res) => {
   const eventType = req.headers['kick-event-type'] || '';
   const payload = req.body || {};
+  const broadcasterId = String(payload.broadcaster?.user_id || '');
+  const userKey = broadcasterId ? `kk_${broadcasterId}` : null;
+
+  const emitKick = (msg) => {
+    if (userKey) sendToUserClients(userKey, msg);
+  };
 
   if (eventType === 'chat.message.sent') {
     const sender = payload.sender?.username || 'UsuarioKick';
     const text = payload.content || '';
     const color = payload.sender?.identity?.color || '#53FC18';
-    broadcastToAll({ type: 'chat', platform: 'kick', user: sender, text, color, badges: [] });
+    emitKick({ type: 'chat', platform: 'kick', user: sender, text, color, badges: [] });
   } else if (eventType === 'channel.followed') {
     const follower = payload.follower?.username || 'Nuevo seguidor';
-    broadcastToAll({ type: 'activity', platform: 'kick', title: 'Nuevo Follow en Kick', detail: `${follower} te siguió` });
+    emitKick({ type: 'activity', platform: 'kick', title: 'Nuevo Follow en Kick', detail: `${follower} te siguió` });
   } else if (eventType === 'channel.subscription.new' || eventType === 'channel.subscription.renewal') {
     const subUser = payload.subscriber?.username || 'Suscriptor';
-    broadcastToAll({ type: 'activity', platform: 'kick', title: 'Nueva Sub en Kick', detail: `${subUser} se suscribió` });
+    emitKick({ type: 'activity', platform: 'kick', title: 'Nueva Sub en Kick', detail: `${subUser} se suscribió` });
   } else if (eventType === 'channel.subscription.gifts') {
     const gifter = payload.gifter?.username || 'Alguien';
     const count = (payload.giftees || []).length || 1;
-    broadcastToAll({ type: 'activity', platform: 'kick', title: 'Subs Regaladas en Kick', detail: `${gifter} regaló ${count} subs` });
+    emitKick({ type: 'activity', platform: 'kick', title: 'Subs Regaladas en Kick', detail: `${gifter} regaló ${count} subs` });
   }
   res.sendStatus(200);
 });
 
 // ==========================================
-// AUTENTICACIÓN UNIVERSAL TIKTOK (LOGIN KIT + LIVE)
+// AUTENTICACIÓN UNIVERSAL TIKTOK (LOGIN KIT + LIVE CONNECTOR)
 // ==========================================
+const activeTikTokConnections = new Map();
+
 app.get('/auth/tiktok', (req, res) => {
   const clientKey = (process.env.TIKTOK_CLIENT_KEY || '').trim();
   if (!clientKey) return res.status(500).send('Falta configurar TIKTOK_CLIENT_KEY en Render.');
@@ -363,7 +370,7 @@ app.get('/auth/tiktok', (req, res) => {
   const csrfState = crypto.randomBytes(16).toString('hex');
   req.session.tiktokState = csrfState;
   const redirectUri = `${getBaseUrl(req)}/auth/tiktok/callback`;
-const ttAuthBase = ['https:/', 'www.tiktok.com', 'v2', 'auth', 'authorize'].join('/') + '/';
+  const ttAuthBase = ['https:/', 'tiktok.com', 'v2', 'auth', 'authorize'].join('/') + '/';
 
   const params = new URLSearchParams({
     client_key: clientKey,
@@ -386,6 +393,7 @@ app.get('/auth/tiktok/callback', async (req, res) => {
     const clientSecret = (process.env.TIKTOK_CLIENT_SECRET || '').trim();
     const redirectUri = `${getBaseUrl(req)}/auth/tiktok/callback`;
     const ttTokenUrl = ['https:/', 'tiktokapis.com', 'v2', 'oauth', 'token'].join('/') + '/';
+
     const tokenRes = await fetch(ttTokenUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -420,6 +428,84 @@ app.get('/auth/tiktok/callback', async (req, res) => {
     res.redirect('/');
   } catch (err) {
     res.redirect('/?auth_error=tiktok_server_error');
+  }
+});
+
+// Conectar lectura de Chat y Regalos en vivo de TikTok por @usuario
+app.post('/api/tiktok/connect', async (req, res) => {
+  if (!WebcastPushConnection) {
+    return res.status(500).json({ error: 'Librería de TikTok Live no instalada en el servidor.' });
+  }
+  const rawUser = (req.body.username || req.session.tiktok?.username || '').trim().replace(/^@/, '');
+  if (!rawUser) {
+    return res.status(400).json({ error: 'Escribe tu @usuario de TikTok.' });
+  }
+
+  const userKey = req.session.twitch
+    ? `tw_${req.session.twitch.id}`
+    : req.session.youtube
+      ? `yt_${req.session.youtube.id}`
+      : req.session.kick
+        ? `kk_${req.session.kick.id}`
+        : `tt_${req.session.tiktok?.id || rawUser}`;
+
+  if (activeTikTokConnections.has(userKey)) {
+    try { activeTikTokConnections.get(userKey).disconnect(); } catch (e) {}
+    activeTikTokConnections.delete(userKey);
+  }
+
+  const tiktokLive = new WebcastPushConnection(rawUser);
+
+  try {
+    await tiktokLive.connect();
+    activeTikTokConnections.set(userKey, tiktokLive);
+
+    sendToUserClients(userKey, {
+      type: 'activity',
+      platform: 'tiktok',
+      title: 'TikTok Live Conectado',
+      detail: `Leyendo chat y regalos de @${rawUser}`
+    });
+
+    tiktokLive.on('chat', (data) => {
+      sendToUserClients(userKey, {
+        type: 'chat',
+        platform: 'tiktok',
+        user: data.nickname || data.uniqueId || 'ViewerTikTok',
+        color: '#25F4EE',
+        text: data.comment || '',
+        badges: []
+      });
+    });
+
+    tiktokLive.on('gift', (data) => {
+      if (data.giftType === 1 && !data.repeatEnd) return;
+      const count = data.repeatCount || 1;
+      const diamonds = (data.diamondCount || 0) * count;
+      sendToUserClients(userKey, {
+        type: 'activity',
+        platform: 'tiktok',
+        title: `Regalo TikTok (${diamonds} 💎)`,
+        detail: `${data.nickname || data.uniqueId} envió ${count}x ${data.giftName}`
+      });
+    });
+
+    tiktokLive.on('follow', (data) => {
+      sendToUserClients(userKey, {
+        type: 'activity',
+        platform: 'tiktok',
+        title: 'Nuevo Follow en TikTok',
+        detail: `${data.nickname || data.uniqueId} te siguió`
+      });
+    });
+
+    tiktokLive.on('disconnected', () => {
+      activeTikTokConnections.delete(userKey);
+    });
+
+    res.json({ ok: true, username: rawUser });
+  } catch (err) {
+    res.status(404).json({ error: `No se pudo conectar a @${rawUser} (¿está transmitiendo en vivo ahora?).` });
   }
 });
 
