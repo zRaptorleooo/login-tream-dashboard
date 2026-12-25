@@ -1303,7 +1303,7 @@ app.get('/api/emotes/user', async (req, res) => {
   }
 });
 
-// ==========================================
+// ============================ww==============
 // 7. ENVIAR MENSAJE AL CHAT (TWITCH Y YOUTUBE)
 // ==========================================
 app.post('/api/chat/send', async (req, res) => {
@@ -1380,7 +1380,7 @@ app.post('/api/chat/send', async (req, res) => {
   if (yt) {
     if (!yt.liveChatId) {
       if (!errorMsg) {
-        errorMsg = 'YouTube no tiene chat 24/7: activa tu directo en vivo en YT para enviar mensajes.';
+        errorMsg = 'YouTube no tiene chat 24/7, Enciende Directo para poder usar el chat.';
         errorPlatform = 'youtube';
       }
     } else {
