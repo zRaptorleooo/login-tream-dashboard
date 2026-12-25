@@ -1307,60 +1307,117 @@ app.get('/api/emotes/user', async (req, res) => {
 // 7. ENVIAR MENSAJE AL CHAT (TWITCH Y YOUTUBE)
 // ==========================================
 app.post('/api/chat/send', async (req, res) => {
-  const { message, platforms } = req.body;
+  const { message } = req.body;
   if (!message || !message.trim()) {
     return res.status(400).json({ ok: false, error: 'Mensaje vacío' });
   }
 
-  const results = { twitch: false, youtube: false };
-  let errorMsg = '';
+  const text = message.trim();
+  const tw = req.session.twitch;
+  const yt = req.session.youtube;
+  const kk = req.session.kick;
+  const tt = req.session.tiktok;
 
-  if (platforms?.twitch && req.session.twitch) {
+  const results = { twitch: false, youtube: false, kick: false };
+  let errorMsg = '';
+  let errorPlatform = 'twitch';
+
+  // 1. Enviar a Twitch (solo si inició sesión con Twitch)
+  if (tw) {
     try {
-      const tw = req.session.twitch;
       const twRes = await fetch(`${TWITCH_HELIX_URL}/chat/messages`, {
         method: 'POST',
         headers: getTwitchHeaders(tw),
         body: JSON.stringify({
           broadcaster_id: tw.id,
           sender_id: tw.id,
-          message: message.trim()
+          message: text
         })
       });
       const twData = await twRes.json().catch(() => ({}));
       results.twitch = twRes.ok && twData.data?.[0]?.is_sent !== false;
       if (!results.twitch) {
         errorMsg = twData.message || twData.data?.[0]?.drop_reason?.message || 'Twitch rechazó el envío';
+        errorPlatform = 'twitch';
       }
     } catch (e) {
       errorMsg = 'Error de red enviando a Twitch';
+      errorPlatform = 'twitch';
     }
   }
 
-  if (platforms?.youtube && req.session.youtube?.liveChatId) {
+  // 2. Enviar a Kick (solo si inició sesión con Kick)
+  if (kk && kk.accessToken) {
     try {
-      const yt = req.session.youtube;
-      const ytRes = await fetch(`${YT_BASE_URL}/liveChat/messages?part=snippet`, {
+      const kickApiBase = ['https:/', 'api' + '.' + 'kick.com', 'public', 'v1'].join('/');
+      const kkRes = await fetch(`${kickApiBase}/chat`, {
         method: 'POST',
-        headers: { 'Authorization': `Bearer ${yt.accessToken}`, 'Content-Type': 'application/json' },
+        headers: {
+          Authorization: `Bearer ${kk.accessToken}`,
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify({
-          snippet: {
-            liveChatId: yt.liveChatId,
-            type: 'textMessageEvent',
-            textMessageDetails: { messageText: message.trim() }
-          }
+          broadcaster_user_id: Number(kk.id),
+          content: text,
+          type: 'user'
         })
       });
-      results.youtube = ytRes.ok;
-      if (!results.youtube && !errorMsg) {
-        errorMsg = 'YouTube rechazó el envío';
+      results.kick = kkRes.ok;
+      if (!results.kick && !errorMsg) {
+        const kkData = await kkRes.json().catch(() => ({}));
+        errorMsg = kkData.message || 'Kick rechazó el envío (vuelve a vincular Kick para dar permiso de chat)';
+        errorPlatform = 'kick';
       }
     } catch (e) {
-      if (!errorMsg) errorMsg = 'Error de red enviando a YouTube';
+      if (!errorMsg) {
+        errorMsg = 'Error de red enviando a Kick';
+        errorPlatform = 'kick';
+      }
     }
   }
 
-  res.json({ ok: !!(results.twitch || results.youtube), results, error: errorMsg });
+  // 3. Enviar a YouTube (solo si inició sesión con YouTube)
+  if (yt) {
+    if (!yt.liveChatId) {
+      if (!errorMsg) {
+        errorMsg = 'YouTube no tiene chat 24/7: activa tu directo en vivo en YT para enviar mensajes.';
+        errorPlatform = 'youtube';
+      }
+    } else {
+      try {
+        const ytRes = await fetch(`${YT_BASE_URL}/liveChat/messages?part=snippet`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${yt.accessToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            snippet: {
+              liveChatId: yt.liveChatId,
+              type: 'textMessageEvent',
+              textMessageDetails: { messageText: text }
+            }
+          })
+        });
+        results.youtube = ytRes.ok;
+        if (!results.youtube && !errorMsg) {
+          errorMsg = 'YouTube rechazó el envío';
+          errorPlatform = 'youtube';
+        }
+      } catch (e) {
+        if (!errorMsg) {
+          errorMsg = 'Error de red enviando a YouTube';
+          errorPlatform = 'youtube';
+        }
+      }
+    }
+  }
+
+  // 4. Si solo inició sesión con TikTok
+  if (!tw && !kk && !yt && tt && !errorMsg) {
+    errorMsg = 'TikTok Live solo permite lectura de chat desde apps externas (no envío directo).';
+    errorPlatform = 'tiktok';
+  }
+
+  const anySent = !!(results.twitch || results.youtube || results.kick);
+  res.json({ ok: anySent, results, error: anySent ? '' : errorMsg, platform: errorPlatform });
 });
 
 // ==========================================
