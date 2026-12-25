@@ -454,7 +454,12 @@ app.post('/webhooks/kick', express.json(), (req, res) => {
     const sender = payload.sender?.username || 'UsuarioKick';
     const text = payload.content || '';
     const color = payload.sender?.identity?.color || '#53FC18';
-    emitKick({ type: 'chat', platform: 'kick', user: sender, text, color, badges: [] });
+    const rawBadges = payload.sender?.identity?.badges || [];
+    const kkBadges = rawBadges.map(b => (b.type || b.text || '').toLowerCase()).filter(Boolean);
+    if (String(payload.sender?.user_id || '') === broadcasterId && !kkBadges.includes('broadcaster')) {
+      kkBadges.unshift('broadcaster');
+    }
+    emitKick({ type: 'chat', platform: 'kick', user: sender, text, color, badges: kkBadges });
   } else if (eventType === 'channel.followed') {
     const follower = payload.follower?.username || 'Nuevo seguidor';
     emitKick({ type: 'activity', platform: 'kick', title: 'Nuevo Follow en Kick', detail: `${follower} te siguió` });
@@ -584,15 +589,21 @@ app.post('/api/tiktok/connect', async (req, res) => {
     });
 
     tiktokLive.on('chat', (data) => {
+      const ttBadges = [];
+      if ((data.uniqueId || '').toLowerCase() === rawUser.toLowerCase()) ttBadges.push('broadcaster');
+      if (data.isModerator) ttBadges.push('moderator');
+      if (data.isSubscriber || data.followRole === 2) ttBadges.push('subscriber');
+      if (data.topGifterRank && data.topGifterRank <= 3) ttBadges.push('gifter');
       sendToUserClients(userKey, {
         type: 'chat',
         platform: 'tiktok',
         user: data.nickname || data.uniqueId || 'ViewerTikTok',
         color: '#25F4EE',
         text: data.comment || '',
-        badges: []
+        badges: ttBadges
       });
     });
+
 
     tiktokLive.on('gift', (data) => {
       if (data.giftType === 1 && !data.repeatEnd) return;
