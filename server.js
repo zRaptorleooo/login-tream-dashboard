@@ -508,9 +508,9 @@ app.post('/api/tiktok/connect', async (req, res) => {
     });
 
     res.json({ ok: true, username: rawUser });
-  } catch (err) {
-    res.status(404).json({ error: `No se pudo conectar a @${rawUser} (¿está transmitiendo en vivo ahora?).` });
-  }
+} catch (err) {
+  res.status(404).json({ error: `No se pudo conectar a @${rawUser} ¿está transmitiendo en vivo ahora?` });
+}
 });
 
 // ==========================================
