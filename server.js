@@ -1356,12 +1356,11 @@ app.post('/api/chat/send', async (req, res) => {
       errorPlatform = 'twitch';
     }
   }
-
   // 2. Enviar a Kick (solo si inició sesión con Kick)
   if (kk && kk.accessToken) {
     try {
       const kickApiBase = ['https:/', 'api' + '.' + 'kick.com', 'public', 'v1'].join('/');
-      const kkRes = await fetch(`${kickApiBase}/chat`, {
+      let kkRes = await fetch(`${kickApiBase}/chat`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${kk.accessToken}`,
@@ -1373,10 +1372,25 @@ app.post('/api/chat/send', async (req, res) => {
           type: 'user'
         })
       });
+
+      if (!kkRes.ok) {
+        kkRes = await fetch(`${kickApiBase}/chat`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${kk.accessToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            content: text,
+            type: 'bot'
+          })
+        });
+      }
+
       results.kick = kkRes.ok;
       if (!results.kick && !errorMsg) {
         const kkData = await kkRes.json().catch(() => ({}));
-        errorMsg = kkData.message || 'Kick rechazó el envío (vuelve a vincular Kick para dar permiso de chat)';
+        errorMsg = kkData.message || 'Kick rechazó el envío (pulsa Salir y vuelve a entrar con Kick para renovar permisos).';
         errorPlatform = 'kick';
       }
     } catch (e) {
@@ -1386,6 +1400,7 @@ app.post('/api/chat/send', async (req, res) => {
       }
     }
   }
+
 
   // 3. Enviar a YouTube (solo si inició sesión con YouTube)
   if (yt) {
