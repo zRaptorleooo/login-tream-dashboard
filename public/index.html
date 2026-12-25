@@ -3674,6 +3674,15 @@
         } else {
           label.textContent = 'TikTok Activo';
           setPlatformLed('tiktok', true);
+          const ttDot = document.getElementById('ttPillDot');
+          const ttPill = document.getElementById('ttPillLabel');
+          if (ttDot) ttDot.classList.add('online');
+          if (ttPill) {
+            ttPill.textContent = `@${username}`;
+            ttPill.className = 'channel-tag';
+            ttPill.style.background = 'rgba(37, 244, 238, 0.22)';
+            ttPill.style.color = '#cffafe';
+          }
         }
       } catch (e) {
         addActivity('tiktok', 'Error de red', 'No se pudo conectar con TikTok Live');
