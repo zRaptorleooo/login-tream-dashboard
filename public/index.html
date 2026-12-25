@@ -1305,6 +1305,62 @@
       background: linear-gradient(180deg, #9146FF 0%, #ec4899 50%, #FF0033 100%) !important;
       box-shadow: 0 0 14px rgba(168, 85, 247, 0.8) !important;
     }
+    /* ================= ANIMACIÓN DE ENTRADA FLUIDA AL ABRIR EL LOGIN ================= */
+    @keyframes heroCardEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(28px) scale(0.96);
+        filter: blur(6px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes heroItemStagger {
+      0% {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    #loginScreen .login-card {
+      animation: heroCardEnter 0.75s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+    }
+
+    #loginScreen .login-logo-badge {
+      animation: heroItemStagger 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+    }
+
+    #loginScreen .login-card h1,
+    #loginScreen .login-card > p {
+      animation: heroItemStagger 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+    }
+
+    #loginScreen .login-btn.twitch {
+      animation: heroItemStagger 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
+    }
+
+    #loginScreen .login-btn.youtube {
+      animation: heroItemStagger 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
+    }
+
+    #loginScreen .login-divider,
+    #loginScreen .login-btn.kick,
+    #loginScreen .login-btn.tiktok,
+    #loginScreen .login-footer-note {
+      animation: heroItemStagger 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.44s both;
+    }
+
+    #loginScreen .scroll-hint-btn {
+      animation: heroItemStagger 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
+    }
 
   </style>
 </head>
