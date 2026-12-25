@@ -1764,9 +1764,10 @@
       box-shadow: 0 0 10px rgba(34, 197, 94, 0.9), 0 0 18px rgba(34, 197, 94, 0.5);
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 899px) {
       /* En celular ocultamos las cápsulas superiores */
-      .multi-platform-pill {
+      .panel-header .multi-platform-pill,
+      .panel-header > div:last-child.multi-platform-pill {
         display: none !important;
       }
 
