@@ -673,11 +673,16 @@
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.92);
       z-index: 9999;
     }
-    .has-tip:hover::after {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
-    }
+ .has-tip:hover {
+   z-index: 999999 !important;
+ }
+ .has-tip:hover::after {
+   opacity: 1;
+   visibility: visible;
+   transform: translateY(0);
+   z-index: 999999 !important;
+ }
+
     .mobile-top-utility {
       display: flex;
       justify-content: space-between;
@@ -2946,6 +2951,8 @@
         if (!data.ok) {
           const plat = data.platform || (currentSessionUser?.kick ? 'kick' : currentSessionUser?.youtube ? 'youtube' : currentSessionUser?.tiktok ? 'tiktok' : 'twitch');
           addActivity(plat, 'Aviso al enviar mensaje', data.error || 'No se pudo enviar en esta plataforma');
+        } else if (data.results?.kick && currentSessionUser?.kick) {
+          addChatMessage('kick', currentSessionUser.kick.username || 'Tú', '#53FC18', text, '', '');
         }
       } catch (e) {
         const plat = currentSessionUser?.kick ? 'kick' : currentSessionUser?.youtube ? 'youtube' : currentSessionUser?.tiktok ? 'tiktok' : 'twitch';
@@ -3577,64 +3584,36 @@
       new MutationObserver(syncLed).observe(timerEl, { childList: true, characterData: true, subtree: true });
     })();
 
-    async function connectKickLive() {
-      const btn = document.getElementById('kickConnectedBadge');
-      const label = document.getElementById('kkBtnLabel');
-      if (btn) btn.disabled = true;
-      if (label) label.textContent = 'Conectando...';
+ async function connectKickLive(silent = false) {
+   const btn = document.getElementById('kickConnectedBadge');
+   const label = document.getElementById('kkBtnLabel');
+   if (btn) btn.disabled = true;
+   if (label && !silent) label.textContent = 'Conectando...';
 
-      try {
-        const res = await fetch('/api/kick/connect', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' }
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          addActivity('kick', 'Aviso Kick Live', data.error || 'No se pudo activar');
-          if (label) label.textContent = 'Activar Kick';
-          setPlatformLed('kick', false);
-        } else {
-          if (label) label.textContent = 'Kick Activo';
-          setPlatformLed('kick', true);
-          addActivity('kick', 'Kick Conectado', `Leyendo chat y alertas en vivo de ${data.username || 'Kick'}`);
-        }
-      } catch (e) {
-        addActivity('kick', 'Error de red', 'No se pudo conectar con Kick Live');
-        if (label) label.textContent = 'Activar Kick';
-        setPlatformLed('kick', false);
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    }
-    async function connectKickLive() {
-      const btn = document.getElementById('kickConnectedBadge');
-      const label = document.getElementById('kkBtnLabel');
-      if (btn) btn.disabled = true;
-      if (label) label.textContent = 'Conectando...';
-
-      try {
-        const res = await fetch('/api/kick/connect', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' }
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          addActivity('kick', 'Aviso Kick Live', data.error || 'No se pudo activar');
-          if (label) label.textContent = 'Activar Kick';
-          setPlatformLed('kick', false);
-        } else {
-          if (label) label.textContent = 'Kick Activo';
-          setPlatformLed('kick', true);
-          addActivity('kick', 'Kick Conectado', `Leyendo chat y alertas en vivo de ${data.username || 'Kick'}`);
-        }
-      } catch (e) {
-        addActivity('kick', 'Error de red', 'No se pudo conectar con Kick Live');
-        if (label) label.textContent = 'Activar Kick';
-        setPlatformLed('kick', false);
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    }
+   try {
+     const res = await fetch('/api/kick/connect', {
+       method: 'POST',
+       headers: { 'Content-Type': 'application/json' }
+     });
+     const data = await res.json();
+     if (!res.ok) {
+       if (!silent) addActivity('kick', 'Aviso Kick Live', data.error || 'No se pudo activar');
+       if (label) label.textContent = 'Activar Kick';
+       setPlatformLed('kick', false);
+     } else {
+       if (label) label.textContent = 'Kick Activo';
+       if (!silent) {
+         addActivity('kick', 'Kick Conectado', `Leyendo chat y alertas en vivo de ${data.username || 'Kick'}`);
+       }
+     }
+   } catch (e) {
+     if (!silent) addActivity('kick', 'Error de red', 'No se pudo conectar con Kick Live');
+     if (label) label.textContent = 'Activar Kick';
+     setPlatformLed('kick', false);
+   } finally {
+     if (btn) btn.disabled = false;
+   }
+ }
 
     async function connectTikTokLive() {
       const input = document.getElementById('tiktokUserInput');
@@ -3724,6 +3703,7 @@
           const kkInput = document.getElementById('kickChannelDisplay');
           if (kkInput) kkInput.value = me.kick.username || 'Conectado';
           setPlatformLed('kick', false);
+          connectKickLive(true);
         } else {
           document.getElementById('linkKickBtn').style.display = 'inline-flex';
           setPlatformLed('kick', false);
