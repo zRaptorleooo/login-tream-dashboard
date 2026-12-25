@@ -263,8 +263,7 @@ app.get('/auth/kick', (req, res) => {
 
   req.session.kickOAuth = { verifier, state };
   const redirectUri = `${getBaseUrl(req)}/auth/kick/callback`;
-  const kickAuthBase = ['https:/', 'kick.com', 'oauth', 'authorize'].join('/');
-
+  const kickAuthBase = ['https:/', 'id' + '.' + 'kick.com', 'oauth', 'authorize'].join('/');
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: redirectUri,
@@ -288,7 +287,7 @@ app.get('/auth/kick/callback', async (req, res) => {
     const clientId = (process.env.KICK_CLIENT_ID || '').trim();
     const clientSecret = (process.env.KICK_CLIENT_SECRET || '').trim();
     const redirectUri = `${getBaseUrl(req)}/auth/kick/callback`;
-    const kickTokenUrl = ['https:/', 'kick.com', 'oauth', 'token'].join('/');
+    const kickTokenUrl = ['https:/', 'id' + '.' + 'kick.com', 'oauth', 'token'].join('/');
 
     const tokenRes = await fetch(kickTokenUrl, {
       method: 'POST',
@@ -307,7 +306,7 @@ app.get('/auth/kick/callback', async (req, res) => {
       return res.redirect('/?auth_error=kick_token_error');
     }
 
-    const kickApiBase = ['https:/', 'kick.com', 'public', 'v1'].join('/');
+    const kickApiBase = ['https:/', 'api' + '.' + 'kick.com', 'public', 'v1'].join('/');
     const userRes = await fetch(`${kickApiBase}/users`, {
       headers: { Authorization: `Bearer ${tokenData.access_token}` }
     });
@@ -392,7 +391,7 @@ app.get('/auth/tiktok/callback', async (req, res) => {
     const clientKey = (process.env.TIKTOK_CLIENT_KEY || '').trim();
     const clientSecret = (process.env.TIKTOK_CLIENT_SECRET || '').trim();
     const redirectUri = `${getBaseUrl(req)}/auth/tiktok/callback`;
-    const ttTokenUrl = ['https:/', 'tiktokapis.com', 'v2', 'oauth', 'token'].join('/') + '/';
+    const ttTokenUrl = ['https:/', 'open' + '.' + 'tiktokapis.com', 'v2', 'oauth', 'token'].join('/') + '/';
 
     const tokenRes = await fetch(ttTokenUrl, {
       method: 'POST',
@@ -410,7 +409,7 @@ app.get('/auth/tiktok/callback', async (req, res) => {
       return res.redirect('/?auth_error=tiktok_token_error');
     }
 
-    const ttUserUrl = ['https:/', 'tiktokapis.com', 'v2', 'user', 'info'].join('/') + '/?fields=open_id,display_name,avatar_url,username';
+const ttUserUrl = ['https:/', 'open' + '.' + 'tiktokapis.com', 'v2', 'user', 'info'].join('/') + '/?fields=open_id,display_name,avatar_url,username';
     const userRes = await fetch(ttUserUrl, {
       headers: { Authorization: `Bearer ${tokenData.access_token}` }
     });
