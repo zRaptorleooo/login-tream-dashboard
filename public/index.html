@@ -2978,7 +2978,7 @@
           addActivity(plat, 'Aviso al enviar mensaje', data.error || 'No se pudo enviar en esta plataforma');
         } else if (data.results?.kick && currentSessionUser?.kick) {
           lastSentKickMsg = { text, time: Date.now() };
-          addChatMessage('kick', currentSessionUser.kick.username || 'Tú', '#53FC18', text, '', ['broadcaster']);
+          addChatMessage('kick', currentSessionUser.kick.username || 'Tú', '#53FC18', text, '', ['broadcaster'], { userId: currentSessionUser.kick.id || 'self' });
         }
       } catch (e) {
         const plat = currentSessionUser?.kick ? 'kick' : currentSessionUser?.youtube ? 'youtube' : currentSessionUser?.tiktok ? 'tiktok' : 'twitch';
