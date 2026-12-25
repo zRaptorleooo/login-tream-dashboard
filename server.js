@@ -30,7 +30,7 @@ const sessionParser = session({
 });
 
 app.use(sessionParser);
-(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public')));
 
 // URLs construidas por partes para evitar recortes
 const H_PROT = 'https' + '://';
