@@ -682,6 +682,7 @@ function sendToUserClients(userKey, payload) {
   });
 }
 
+
 function connectTwitchEventSub(twitchSession) {
   const broadcasterId = twitchSession.id;
   if (activeTwitchSockets.has(broadcasterId)) return;
