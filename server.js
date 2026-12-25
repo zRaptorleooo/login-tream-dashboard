@@ -391,6 +391,48 @@ app.get('/auth/kick/callback', async (req, res) => {
     res.redirect('/?auth_error=kick_server_error');
   }
 });
+// Suscribir eventos en vivo de Kick (chat, follows, subs) para el usuario conectado
+app.post('/api/kick/connect', async (req, res) => {
+  const kk = req.session.kick;
+  if (!kk || !kk.accessToken) {
+    return res.status(401).json({ error: 'Primero vincula tu cuenta de Kick.' });
+  }
+
+  try {
+    const kickApiBase = ['https:/', 'api' + '.' + 'kick.com', 'public', 'v1'].join('/');
+    const eventsToSubscribe = [
+      { name: 'chat.message.sent', version: 1 },
+      { name: 'channel.followed', version: 1 },
+      { name: 'channel.subscription.new', version: 1 },
+      { name: 'channel.subscription.renewal', version: 1 },
+      { name: 'channel.subscription.gifts', version: 1 }
+    ];
+
+    const subRes = await fetch(`${kickApiBase}/events/subscriptions`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${kk.accessToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        broadcaster_user_id: Number(kk.id),
+        events: eventsToSubscribe,
+        method: 'webhook'
+      })
+    });
+
+    const subData = await subRes.json().catch(() => ({}));
+    if (!subRes.ok) {
+      return res.status(subRes.status).json({
+        error: subData.message || 'Kick rechazó la suscripción (revisa Enable Webhooks en Kick Developers).'
+      });
+    }
+
+    res.json({ ok: true, username: kk.username });
+  } catch (err) {
+    res.status(500).json({ error: 'Error de red al suscribir eventos de Kick.' });
+  }
+});
 
 app.post('/webhooks/kick', express.json(), (req, res) => {
   const eventType = req.headers['kick-event-type'] || '';
@@ -737,15 +779,24 @@ wss.on('connection', (ws, req) => {
     const yt = req.session?.youtube;
     const kk = req.session?.kick;
     const tt = req.session?.tiktok;
+
+    ws.userKeys = [];
     if (tw) {
       ws.userKey = `tw_${tw.id}`;
+      ws.userKeys.push(`tw_${tw.id}`);
       connectTwitchEventSub(tw);
-    } else if (yt) {
-      ws.userKey = `yt_${yt.id}`;
-    } else if (kk) {
-      ws.userKey = `kk_${kk.id}`;
-    } else if (tt) {
-      ws.userKey = `tt_${tt.id}`;
+    }
+    if (yt) {
+      if (!ws.userKey) ws.userKey = `yt_${yt.id}`;
+      ws.userKeys.push(`yt_${yt.id}`);
+    }
+    if (kk) {
+      if (!ws.userKey) ws.userKey = `kk_${kk.id}`;
+      ws.userKeys.push(`kk_${kk.id}`);
+    }
+    if (tt) {
+      if (!ws.userKey) ws.userKey = `tt_${tt.id}`;
+      ws.userKeys.push(`tt_${tt.id}`);
     }
   });
 });
