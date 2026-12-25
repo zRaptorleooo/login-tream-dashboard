@@ -2048,6 +2048,47 @@
       background: linear-gradient(180deg, rgba(16, 16, 25, 0.94) 0%, rgba(9, 9, 15, 0.98) 100%) !important;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
     }
+    /* ================= FONDO ATMOSFÉRICO NEÓN EN LOGIN ================= */
+    #loginScreen {
+      background-color: #06060b !important;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        radial-gradient(circle at 15% 15%, rgba(145, 70, 255, 0.30) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(255, 0, 51, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 20% 82%, rgba(83, 252, 24, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(37, 244, 238, 0.18) 0%, transparent 45%) !important;
+      background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%, 100% 100%, 100% 100% !important;
+      background-attachment: local !important;
+    }
+
+    /* Resplandor ambiental suave detrás de la tarjeta principal */
+    #loginScreen .login-hero-wrap {
+      position: relative;
+    }
+    #loginScreen .login-hero-wrap::before {
+      content: "";
+      position: absolute;
+      width: min(460px, 88vw);
+      height: min(460px, 88vw);
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(145, 70, 255, 0.28), rgba(255, 0, 51, 0.22), rgba(37, 244, 238, 0.22), rgba(83, 252, 24, 0.20), rgba(145, 70, 255, 0.28));
+      filter: blur(65px);
+      z-index: 0;
+      pointer-events: none;
+      animation: auroraSpin 18s linear infinite;
+    }
+    #loginScreen .login-card,
+    #loginScreen .scroll-hint-btn {
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes auroraSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.06); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
 
   </style>
 </head>
