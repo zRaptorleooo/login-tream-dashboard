@@ -1119,6 +1119,101 @@
     ::-webkit-scrollbar-thumb:hover {
       background: rgba(168, 85, 247, 0.58);
     }
+    /* ================= PULIDO DE BOTONES Y CONTROLES DEL PANEL ================= */
+    /* 1. Uniformar Vincular YT / Activar YT con Twitch */
+    .plat-action-btn, .btn-link.plat-action-btn {
+      border-radius: 10px !important;
+      padding: 8px 13px !important;
+      font-size: 12.5px !important;
+      font-weight: 700 !important;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* 2. Píldora de estado #canal | YT más limpia y espaciada */
+    .multi-platform-pill {
+      padding: 6px 12px !important;
+      gap: 9px !important;
+      background: rgba(255, 255, 255, 0.04) !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      border-radius: 10px !important;
+    }
+    .multi-platform-pill .plat-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* 3. Botones TW / YT inferiores con estilo de interruptor neón */
+    .send-target-btn {
+      height: 34px;
+      padding: 0 10px !important;
+      border-radius: 9px !important;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px !important;
+      font-weight: 700 !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      background: rgba(255, 255, 255, 0.04) !important;
+      color: #a1a1b0 !important;
+      transition: all 0.18s ease !important;
+    }
+    .send-target-btn.active-tw {
+      background: rgba(145, 70, 255, 0.22) !important;
+      border-color: rgba(168, 85, 247, 0.75) !important;
+      color: #f3e8ff !important;
+      box-shadow: 0 0 12px rgba(145, 70, 255, 0.35) !important;
+    }
+    .send-target-btn.active-yt {
+      background: rgba(255, 0, 51, 0.2) !important;
+      border-color: rgba(255, 77, 109, 0.75) !important;
+      color: #ffe4e6 !important;
+      box-shadow: 0 0 12px rgba(255, 0, 51, 0.32) !important;
+    }
+
+    /* 4. Barra de escribir mensaje + Emote + Enviar más modernos */
+    .chat-input-bar {
+      padding: 10px 12px !important;
+      gap: 8px !important;
+      background: rgba(13, 13, 19, 0.95) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    .emote-toggle-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0 !important;
+      border-radius: 10px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.05) !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      color: #e4e4e7 !important;
+      flex-shrink: 0;
+    }
+    .emote-toggle-btn:hover {
+      background: rgba(145, 70, 255, 0.2) !important;
+      border-color: rgba(168, 85, 247, 0.55) !important;
+      color: #fff !important;
+    }
+    #btnSendChat {
+      height: 36px;
+      padding: 0 15px !important;
+      border-radius: 10px !important;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700 !important;
+      font-size: 12.5px !important;
+    }
 
   </style>
 </head>
@@ -1456,18 +1551,28 @@
 
         <button class="scroll-bottom-btn" id="scrollBottomBtn" onclick="scrollToBottom()">↓ Nuevos mensajes</button>
 
-        <div class="chat-input-bar">
-          <div class="target-toggles">
-            <button type="button" class="target-btn active-tw" id="toggleSendTw" onclick="this.classList.toggle('active-tw')" title="Enviar a Twitch">TW</button>
-            <button type="button" class="target-btn active-yt" id="toggleSendYt" onclick="this.classList.toggle('active-yt')" title="Enviar a YouTube">YT</button>
-          </div>
-          <div class="input-wrapper" style="padding: 0;">
+        <div class="chat-input-bar" style="position: relative;">
+          <button type="button" id="toggleSendTw" class="send-target-btn active-tw" onclick="this.classList.toggle('active-tw')" title="Enviar mensaje a Twitch">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>
+            <span>TW</span>
+          </button>
+          <button type="button" id="toggleSendYt" class="send-target-btn active-yt" onclick="this.classList.toggle('active-yt')" title="Enviar mensaje a YouTube">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            <span>YT</span>
+          </button>
+          <div class="input-wrapper" style="flex:1; padding: 0;">
             <input type="text" id="chatInput" placeholder="Enviar mensaje al chat..." onkeydown="if(event.key==='Enter') sendChatMessage()" />
           </div>
-          <button type="button" class="btn-ghost" onclick="toggleEmotePicker()" title="Emotes" style="padding: 8px 10px;">😀</button>
-          <button type="button" onclick="sendChatMessage()" style="padding: 8px 12px;">Enviar</button>
+          <button type="button" class="emote-toggle-btn" onclick="toggleEmotePicker()" title="Emotes">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+          </button>
+          <button type="button" id="btnSendChat" onclick="sendChatMessage()">
+            <span>Enviar</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
 
           <div class="emote-picker-popup" id="emotePicker">
+
             <div class="emote-sidebar">
               <button type="button" class="emote-tab-btn active" data-cat="all" onclick="setEmoteCategory('all')" title="Todos">★</button>
               <button type="button" class="emote-tab-btn" data-cat="recent" onclick="setEmoteCategory('recent')" title="Más usados">🕒</button>
