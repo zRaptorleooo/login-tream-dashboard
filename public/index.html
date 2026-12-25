@@ -1741,7 +1741,15 @@
         font-size: 12px !important;
       }
     }
-    /* ================= INDICADORES LED EN VIVO (VERDE / ROJO) ================= */
+    /* ================= INDICADORES LED + LIMPIEZA BARRA INFERIOR + CÁPSULAS SOLO EN PC ================= */
+    /* Quitar botones TW y YT de la barra inferior tanto en PC como en celular */
+    .chat-input-area .target-toggle,
+    .chat-input-area .platform-toggle-btn,
+    #targetTw,
+    #targetYt {
+      display: none !important;
+    }
+
     .plat-led-dot {
       width: 11px;
       height: 11px;
@@ -1758,10 +1766,11 @@
     }
 
     @media (max-width: 768px) {
-      /* Ocultar cápsulas redundantes en celular */
+      /* En celular ocultamos las cápsulas superiores */
       .panel-header > div:last-child {
         display: none !important;
       }
+
       /* Fila 1: Offline + Stream | Fila 2: Botón Raid a la izquierda + barra completa */
       .raid-row {
         display: flex !important;
