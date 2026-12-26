@@ -4275,7 +4275,7 @@
         if (pill) pill.classList.add('is-live');
         if (txt && txt.textContent === 'Offline') txt.textContent = '00:12:34';
 
-        addChatMessage('twitch', 'ViewerTwitch', '#a855f7', 'Probando chat de Twitch LUL', 'broadcaster/1,subscriber/12');
+               addChatMessage('twitch', 'ViewerTwitch', '#a855f7', 'Probando chat de Twitch LUL', '', 'broadcaster/1,subscriber/12');
         setTimeout(() => addChatMessage('twitch', 'InvitadoColab', '#c084fc', 'Saludos desde el chat compartido 🔥', '', 'subscriber/6', {
           sharedAvatar: document.getElementById('appFavicon')?.href || '',
           sharedName: 'StreamerAmigo'
