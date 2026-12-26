@@ -3833,15 +3833,15 @@
     let isSimulationActive = false;
 
     function simulateEvents() {
-      const simBtn = document.querySelector('button[onclick="simulateEvents()"]');
+      const simBtns = document.querySelectorAll('button[onclick="simulateEvents()"]');
 
       if (isSimulationActive) {
         isSimulationActive = false;
-        if (simBtn) {
-          simBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg> Probar`;
-          simBtn.style.borderColor = '';
-          simBtn.style.color = '';
-        }
+        simBtns.forEach(btn => {
+          btn.innerHTML = `Probar`;
+          btn.style.borderColor = '';
+          btn.style.color = '';
+        });
 
         const exitItems = document.querySelectorAll('#chatList .chat-msg, #activityList .activity-card');
         exitItems.forEach((el, idx) => {
@@ -3872,11 +3872,12 @@
       }
 
       isSimulationActive = true;
-      if (simBtn) {
-        simBtn.innerHTML = `⏹ Salir Prueba`;
-        simBtn.style.borderColor = 'rgba(248, 113, 113, 0.7)';
-        simBtn.style.color = '#fca5a5';
-      }
+      simBtns.forEach(btn => {
+        btn.innerHTML = `⏹ Salir Prueba`;
+        btn.style.borderColor = 'rgba(248, 113, 113, 0.7)';
+        btn.style.color = '#fca5a5';
+      });
+
 
       try {
         updateViewerPill('twitch', 128);
