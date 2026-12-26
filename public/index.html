@@ -4263,10 +4263,10 @@
         if (txt && txt.textContent === 'Offline') txt.textContent = '00:12:34';
 
         addChatMessage('twitch', 'ViewerTwitch', '#a855f7', 'Probando chat de Twitch LUL', 'broadcaster/1,subscriber/12');
-             setTimeout(() => addChatMessage('twitch', 'InvitadoColab', '#c084fc', 'Saludos desde el chat compartido 🔥', 'subscriber/6', [], {
-              sharedAvatar: document.getElementById('appFavicon')?.href || '',
-       sharedName: 'StreamerAmigo'
-     }), 50);
+        setTimeout(() => addChatMessage('twitch', 'InvitadoColab', '#c084fc', 'Saludos desde el chat compartido 🔥', '', 'subscriber/6', {
+          sharedAvatar: document.getElementById('appFavicon')?.href || '',
+          sharedName: 'StreamerAmigo'
+        }), 50);
         setTimeout(() => addChatMessage('youtube', 'ViewerYT', '#ff4d6d', 'Saludos desde YouTube 🔥', '', ['member']), 90);
         setTimeout(() => addChatMessage('kick', 'ViewerKick', '#53FC18', '¡Vamooos ese directo en Kick! 💚', '', ['subscriber']), 180);
         setTimeout(() => addChatMessage('tiktok', 'ViewerTikTok', '#25F4EE', '¡Hola desde el live de TikTok! ✨', '', ['gifter']), 270);
