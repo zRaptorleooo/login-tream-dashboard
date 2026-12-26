@@ -2754,6 +2754,23 @@
     .tts-slider-line { display: flex; align-items: center; gap: 8px; }
     .tts-slider-line input[type="range"] { flex: 1; padding: 0; accent-color: #a855f7; }
     .tts-val-tag { min-width: 36px; text-align: right; font-weight: 700; color: #e9d5ff; }
+    .tts-settings-popover::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 18%;
+      right: 18%;
+      height: 2px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, transparent, #a855f7, #25F4EE, transparent);
+    }
+    @media (max-width: 899px) {
+      #btnTtsSettings {
+        padding: 0 5px !important;
+        font-size: 11px !important;
+      }
+    }
+
 
   </style>
 </head>
@@ -2825,25 +2842,7 @@
           </ul>
         </div>
         <div class="showcase-visual">
-          <div class="mockup-window">
-            <div class="mockup-top-dots"><span></span><span></span><span></span></div>
-            <div class="mockup-msg">
-              <span class="mockup-tag">TW</span>
-              <span><strong>AlexGamer:</strong> ¡Buenas! ¿Hoy toca rankeds? PogChamp</span>
-            </div>
-            <div class="mockup-msg yt">
-              <span class="mockup-tag yt">YT</span>
-              <span><strong>SofíaLive:</strong> Saludos desde YouTube, tremenda jugada 🔥</span>
-            </div>
-            <div class="mockup-msg" style="border-left-color:#53FC18;">
-              <span class="mockup-tag" style="background:rgba(83,252,24,0.2);color:#86efac;">KICK</span>
-              <span><strong>LeoKick:</strong> ¡Vamos con todo en Kick hoy! 💚</span>
-            </div>
-            <div class="mockup-msg" style="border-left-color:#25F4EE;">
-              <span class="mockup-tag" style="background:rgba(37,244,238,0.2);color:#67e8f9;">TIKTOK</span>
-              <span><strong>ValenTT:</strong> ¡Hola desde el live de TikTok! ✨</span>
-            </div>
-          </div>
+
         </div>
       </div>
 
@@ -2889,7 +2888,7 @@
           <h2>Buscador de Raids con canales en vivo y edición al instante</h2>
           <p>No necesitas memorizar el nombre exacto de otro streamer ni abrir el panel externo de Twitch para preparar tu directo.</p>
           <ul class="showcase-bullets">
-            <li>Autocompletado estilo Twitch con foto, juego y etiqueta LIVE primero</li>
+            <li>Lista automática de los canales que sigues EN VIVO con espectadores reales</li>
             <li>Cronómetro en tiempo real que mide la duración exacta de tu directo</li>
             <li>Editor rápido de Título y Categoría/Juego para Twitch, YouTube y Kick</li>
           </ul>
@@ -2923,6 +2922,7 @@
             <li>Cola de voz ordenada: lee cada mensaje completo sin cortarse ni pisarse</li>
             <li>Filtro anti-bots automático (ignora StreamElements, Nightbot y comandos !)</li>
             <li>Encendido y apagado en un clic directo desde el encabezado del chat</li>
+            <li>Selector de voces en español, velocidad, tono y volumen personalizables (⚙️)</li>
           </ul>
         </div>
         <div class="showcase-visual">
@@ -2931,6 +2931,10 @@
             <div class="mockup-msg">
               <span class="mockup-tag">🔊 TTS</span>
               <span>"AlexGamer dice: ¡Tremenda jugada acabas de hacer!"</span>
+            </div>
+            <div class="mockup-msg" style="border-left-color:#25F4EE;">
+              <span class="mockup-tag" style="background:rgba(37,244,238,0.2);color:#67e8f9;">⚙️ VOZ TTS</span>
+              <span>Voz seleccionada · Velocidad 1.05x · Tono ajustable</span>
             </div>
             <div class="mockup-msg" style="opacity:0.55;border-left-color:#52525b;">
               <span class="mockup-tag" style="background:rgba(255,255,255,0.08);color:#a1a1b0;">BOT IGNORADO</span>
