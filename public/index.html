@@ -3782,6 +3782,20 @@
         ).join(' ');
       }).join('');
     }
+ const sharedRoomCache = {};
+ async function getSharedStreamerInfo(roomId) {
+   if (!roomId) return null;
+   if (sharedRoomCache[roomId]) return sharedRoomCache[roomId];
+   try {
+     const res = await fetch(`/api/twitch/user-by-id?id=${encodeURIComponent(roomId)}`);
+     const data = await res.json();
+     if (data && data.avatar) {
+       sharedRoomCache[roomId] = data;
+       return data;
+     }
+   } catch (e) {}
+   return null;
+ }
 
     function addChatMessage(platform, user, color, text, twitchEmotesTag = '', badgesTag = '', meta = {}) {
       document.getElementById('chatEmptyState')?.remove();
@@ -3812,11 +3826,13 @@
 
       div.innerHTML = `
         <span class="platform-badge ${platform}">${SVGS[platform]}</span>
+        ${meta.sharedAvatar ? `<img class="shared-chat-avatar" src="${escapeHtml(meta.sharedAvatar)}" title="Chat compartido: ${escapeHtml(meta.sharedName || '')}" alt="" />` : ''}
         <div class="chat-content">
           ${badgesHtml}<span ${userClickAttr} style="color: ${color || '#a970ff'}">${escapeHtml(user)}:</span>
           <span>${formattedText}</span>
         </div>
       `;
+
       chatList.appendChild(div);
       if (chatList.children.length > 120) chatList.removeChild(chatList.firstChild);
       if (autoScroll) chatList.scrollTop = chatList.scrollHeight;
@@ -4040,6 +4056,7 @@
         </div>
         <div class="activity-time">${now}</div>
       `;
+
       activityList.prepend(div);
       if (activityList.children.length > 60) activityList.removeChild(activityList.lastChild);
     }
@@ -4094,14 +4111,28 @@
             const badgesMatch = line.match(/badges=([^;]*)/);
             const emotesMatch = line.match(/emotes=([^;]*)/);
             const msgMatch = line.match(/PRIVMSG #[^ ]+ :(.+)/);
+            const roomIdMatch = line.match(/(?:^|;)room-id=(\d+)/);
+            const sourceRoomMatch = line.match(/(?:^|;)source-room-id=(\d+)/);
             if (msgMatch) {
               const user = nameMatch && nameMatch[1] ? nameMatch[1] : 'Viewer';
               const color = colorMatch ? colorMatch[1] : '#9146FF';
+              const emotesStr = emotesMatch ? emotesMatch[1] : '';
+              const badgesStr = badgesMatch ? badgesMatch[1] : '';
               const meta = {
                 userId: userIdMatch ? userIdMatch[1] : '',
                 messageId: msgIdMatch ? msgIdMatch[1] : ''
               };
-              addChatMessage('twitch', user, color, msgMatch[1], emotesMatch ? emotesMatch[1] : '', badgesMatch ? badgesMatch[1] : '', meta);
+              const roomId = roomIdMatch ? roomIdMatch[1] : '';
+              const sourceRoomId = sourceRoomMatch ? sourceRoomMatch[1] : '';
+              if (sourceRoomId && roomId && sourceRoomId !== roomId) {
+                getSharedStreamerInfo(sourceRoomId).then(sharedInfo => {
+                  meta.sharedAvatar = sharedInfo?.avatar || '';
+                  meta.sharedName = sharedInfo?.name || '';
+                  addChatMessage('twitch', user, color, msgMatch[1], emotesStr, badgesStr, meta);
+                });
+              } else {
+                addChatMessage('twitch', user, color, msgMatch[1], emotesStr, badgesStr, meta);
+              }
             }
           }
           if (line.includes('USERNOTICE')) {
@@ -4232,6 +4263,10 @@
         if (txt && txt.textContent === 'Offline') txt.textContent = '00:12:34';
 
         addChatMessage('twitch', 'ViewerTwitch', '#a855f7', 'Probando chat de Twitch LUL', 'broadcaster/1,subscriber/12');
+             setTimeout(() => addChatMessage('twitch', 'InvitadoColab', '#c084fc', 'Saludos desde el chat compartido 🔥', 'subscriber/6', [], {
+       sharedAvatar: 'https://jtvnw.net',
+       sharedName: 'StreamerAmigo'
+     }), 50);
         setTimeout(() => addChatMessage('youtube', 'ViewerYT', '#ff4d6d', 'Saludos desde YouTube 🔥', '', ['member']), 90);
         setTimeout(() => addChatMessage('kick', 'ViewerKick', '#53FC18', '¡Vamooos ese directo en Kick! 💚', '', ['subscriber']), 180);
         setTimeout(() => addChatMessage('tiktok', 'ViewerTikTok', '#25F4EE', '¡Hola desde el live de TikTok! ✨', '', ['gifter']), 270);
