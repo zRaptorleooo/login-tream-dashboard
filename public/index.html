@@ -4264,7 +4264,7 @@
 
         addChatMessage('twitch', 'ViewerTwitch', '#a855f7', 'Probando chat de Twitch LUL', 'broadcaster/1,subscriber/12');
              setTimeout(() => addChatMessage('twitch', 'InvitadoColab', '#c084fc', 'Saludos desde el chat compartido 🔥', 'subscriber/6', [], {
-       sharedAvatar: 'https://jtvnw.net',
+              sharedAvatar: document.getElementById('appFavicon')?.href || '',
        sharedName: 'StreamerAmigo'
      }), 50);
         setTimeout(() => addChatMessage('youtube', 'ViewerYT', '#ff4d6d', 'Saludos desde YouTube 🔥', '', ['member']), 90);
