@@ -2288,6 +2288,40 @@
         font-size: 10px;
       }
     }
+    /* ================= ANIMACIÓN FLUIDA DE SALIDA AL SALIR DE PRUEBA ================= */
+    @keyframes feedExitOut {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        max-height: 140px;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.96);
+        max-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        margin-top: 0;
+        margin-bottom: 0;
+        border-width: 0;
+      }
+    }
+
+    .chat-msg.feed-item-exit,
+    .activity-card.feed-item-exit {
+      overflow: hidden !important;
+      pointer-events: none !important;
+      animation: feedExitOut 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    }
+
+    /* Transición suave en las píldoras de espectadores */
+    .viewer-count-pill {
+      transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    .viewer-count-pill.pill-hiding {
+      opacity: 0 !important;
+      transform: scale(0.82) !important;
+    }
 
   </style>
 </head>
@@ -3609,18 +3643,31 @@
           simBtn.style.color = '';
         }
 
-        clearChatFeed();
-        clearActivityFeed();
-        updateViewerPill('twitch', null);
-        updateViewerPill('youtube', null);
-        updateViewerPill('kick', null);
-        updateViewerPill('tiktok', null);
-        setPlatformLed('twitch', false);
-        setPlatformLed('youtube', false);
-        setPlatformLed('kick', false);
-        setPlatformLed('tiktok', false);
+        const exitItems = document.querySelectorAll('#chatList .chat-msg, #activityList .activity-card');
+        exitItems.forEach((el, idx) => {
+          el.style.animationDelay = `${Math.min(idx * 25, 140)}ms`;
+          el.classList.add('feed-item-exit');
+        });
 
-        if (typeof refreshStreamStatus === 'function') refreshStreamStatus();
+        document.querySelectorAll('.viewer-count-pill.visible').forEach(p => {
+          p.classList.add('pill-hiding');
+        });
+
+        setTimeout(() => {
+          clearChatFeed();
+          clearActivityFeed();
+          document.querySelectorAll('.viewer-count-pill').forEach(p => p.classList.remove('pill-hiding'));
+          updateViewerPill('twitch', null);
+          updateViewerPill('youtube', null);
+          updateViewerPill('kick', null);
+          updateViewerPill('tiktok', null);
+          setPlatformLed('twitch', false);
+          setPlatformLed('youtube', false);
+          setPlatformLed('kick', false);
+          setPlatformLed('tiktok', false);
+
+          if (typeof refreshStreamStatus === 'function') refreshStreamStatus();
+        }, 360);
         return;
       }
 
