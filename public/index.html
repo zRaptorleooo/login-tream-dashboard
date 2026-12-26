@@ -2322,6 +2322,137 @@
       opacity: 0 !important;
       transform: scale(0.82) !important;
     }
+    /* ================= AJUSTE MILIMÉTRICO DE PROPORCIONES Y TIPOGRAFÍA EN CELULAR ================= */
+    @media (max-width: 899px) {
+      /* 1. Alineación exacta en columnas de botones, barras, espectadores y LEDs */
+      #platformsGroup {
+        gap: 5px !important;
+      }
+      #platformsGroup .plat-row-item {
+        gap: 6px !important;
+      }
+      #platformsGroup .plat-action-btn {
+        width: 114px !important;
+        min-width: 114px !important;
+        max-width: 114px !important;
+        height: 30px !important;
+        padding: 0 8px 0 9px !important;
+        font-size: 10.5px !important;
+        gap: 5px !important;
+      }
+      #platformsGroup .plat-action-btn svg {
+        width: 12px !important;
+        height: 12px !important;
+      }
+      #platformsGroup .input-wrapper {
+        height: 30px !important;
+        padding: 0 7px !important;
+      }
+      #platformsGroup .input-prefix {
+        font-size: 10.5px !important;
+        padding-left: 0 !important;
+      }
+      #platformsGroup input {
+        font-size: 11.5px !important;
+        padding: 4px 5px !important;
+      }
+
+      /* Píldoras de espectadores del mismo ancho exacto para que todo quede recto en columna */
+      .viewer-count-pill {
+        width: 44px !important;
+        min-width: 44px !important;
+        max-width: 44px !important;
+        height: 20px !important;
+        padding: 0 4px !important;
+        font-size: 9.5px !important;
+        justify-content: center !important;
+        gap: 2px !important;
+      }
+      .plat-led-dot {
+        width: 9px !important;
+        height: 9px !important;
+        min-width: 9px !important;
+      }
+
+      /* 2. Tipografía y tarjetas más finas y compactas en Chat Multistream */
+      #chatList {
+        padding: 8px !important;
+        gap: 5px !important;
+      }
+      .chat-msg {
+        padding: 5px 8px !important;
+        gap: 6px !important;
+        font-size: 12.5px !important;
+        line-height: 1.38 !important;
+        border-radius: 8px !important;
+      }
+      .chat-content {
+        font-size: 12.5px !important;
+        line-height: 1.38 !important;
+      }
+      .platform-badge {
+        width: 17px !important;
+        height: 17px !important;
+        margin-top: 1px !important;
+      }
+      .platform-icon {
+        width: 10px !important;
+        height: 10px !important;
+      }
+      .user-badge {
+        width: 14px !important;
+        height: 14px !important;
+      }
+      .username {
+        font-size: 12.5px !important;
+        margin-right: 4px !important;
+      }
+      .chat-emote {
+        height: 21px !important;
+      }
+
+      /* 3. Tipografía y tarjetas más compactas en Feed de Actividades */
+      .activity-filters {
+        padding: 6px 8px 2px !important;
+        gap: 5px !important;
+      }
+      .filter-chip {
+        padding: 3px 8px !important;
+        font-size: 10px !important;
+      }
+      .activity-list {
+        padding: 8px !important;
+        gap: 6px !important;
+      }
+      .activity-card {
+        padding: 7px 9px !important;
+        gap: 8px !important;
+        min-height: 44px !important;
+        border-radius: 9px !important;
+      }
+      .activity-icon-box {
+        width: 26px !important;
+        height: 26px !important;
+        border-radius: 7px !important;
+      }
+      .activity-icon-box svg {
+        width: 13px !important;
+        height: 13px !important;
+      }
+      .activity-title {
+        font-size: 11.5px !important;
+        line-height: 1.25 !important;
+      }
+      .activity-sub {
+        font-size: 10.5px !important;
+        line-height: 1.28 !important;
+        margin-top: 1px !important;
+      }
+      .activity-time {
+        font-size: 9.5px !important;
+        padding: 2px 5px !important;
+      }
+    }
 
   </style>
 </head>
