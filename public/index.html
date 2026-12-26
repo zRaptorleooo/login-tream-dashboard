@@ -2611,6 +2611,42 @@
         color: #cffafe;
       }
     }
+    /* ================= ANIMACIONES VIVAS EN MOCKUPS DE PORTADA ================= */
+    @keyframes liveTagBlink {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px rgba(220, 38, 38, 0.8); }
+      50% { opacity: 0.55; box-shadow: 0 0 2px rgba(220, 38, 38, 0.3); }
+    }
+    #loginScreen .mockup-tag[style*="#dc2626"] {
+      animation: liveTagBlink 1.6s ease-in-out infinite;
+    }
+
+    @keyframes goldShimmerGlow {
+      0%, 100% { box-shadow: 0 0 0 rgba(245, 158, 11, 0); }
+      50% { box-shadow: 0 0 16px rgba(245, 158, 11, 0.25); }
+    }
+    #loginScreen .mockup-msg.gold {
+      animation: goldShimmerGlow 2.8s ease-in-out infinite;
+    }
+
+    /* Cascada suave en las líneas del mockup cuando la sección se vuelve visible */
+    #loginScreen .landing-showcase .mockup-msg {
+      opacity: 0;
+      transform: translateX(12px);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #loginScreen .landing-showcase.is-visible .mockup-msg:nth-child(2) { opacity: 1; transform: translateX(0); transition-delay: 0.08s; }
+    #loginScreen .landing-showcase.is-visible .mockup-msg:nth-child(3) { opacity: 1; transform: translateX(0); transition-delay: 0.18s; }
+    #loginScreen .landing-showcase.is-visible .mockup-msg:nth-child(4) { opacity: 1; transform: translateX(0); transition-delay: 0.28s; }
+    #loginScreen .landing-showcase.is-visible .mockup-msg:nth-child(5) { opacity: 1; transform: translateX(0); transition-delay: 0.38s; }
+
+    /* Efecto brillo sutil en iconos de las 6 tarjetas inferiores al pasar el cursor */
+    #loginScreen .feature-mini-card .feature-mini-icon {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+    #loginScreen .feature-mini-card:hover .feature-mini-icon {
+      transform: scale(1.12) rotate(-4deg);
+      box-shadow: 0 0 18px rgba(192, 132, 252, 0.55);
+    }
 
   </style>
 </head>
@@ -2748,7 +2784,7 @@
           <ul class="showcase-bullets">
             <li>Autocompletado estilo Twitch con foto, juego y etiqueta LIVE primero</li>
             <li>Cronómetro en tiempo real que mide la duración exacta de tu directo</li>
-            <li>Editor rápido de Título y Categoría/Juego para Twitch y YouTube</li>
+            <li>Editor rápido de Título y Categoría/Juego para Twitch, YouTube y Kick</li>
           </ul>
         </div>
         <div class="showcase-visual">
@@ -2803,11 +2839,11 @@
 
       <!-- Bloque 5: Cuadrícula completa de 6 ventajas incluidas -->
       <div class="landing-grid-3">
-        <div class="feature-mini-card">
-          <div class="feature-mini-icon">🟢</div>
-          <h3>Indicadores LED en Vivo</h3>
-          <p>Visualiza al instante qué plataforma está transmitiendo en vivo (verde) o apagada (rojo) con una barra 2×2 limpia y simétrica.</p>
-        </div>
+     <div class="feature-mini-card">
+       <div class="feature-mini-icon">🟢</div>
+       <h3>LEDs y Espectadores en Vivo</h3>
+       <p>Visualiza al instante qué plataforma está en vivo y cuántos espectadores reales tienes conectados en Twitch, YouTube, Kick y TikTok.</p>
+     </div>
         <div class="feature-mini-card">
           <div class="feature-mini-icon">😀</div>
           <h3>Selector de Emotes y Recientes</h3>
@@ -2818,11 +2854,11 @@
           <h3>Modo Celular Inteligente</h3>
           <p>Mantiene la pantalla del teléfono siempre encendida durante el directo y permite ocultar la barra superior para ganar espacio.</p>
         </div>
-        <div class="feature-mini-card">
-          <div class="feature-mini-icon">🛡️</div>
-          <h3>Moderación en 1 Toque</h3>
-          <p>Toca el nombre de cualquier usuario en el chat para borrar su mensaje, darle timeout de 1 o 10 minutos o banearlo directo en Twitch.</p>
-        </div>
+     <div class="feature-mini-card">
+       <div class="feature-mini-icon">🛡️</div>
+       <h3>Moderación en 1 Toque</h3>
+       <p>Toca el nombre de cualquier usuario en el chat para borrar su mensaje, darle timeout o banearlo directo en Twitch, YouTube y Kick.</p>
+     </div>
         <div class="feature-mini-card">
           <div class="feature-mini-icon">🔐</div>
           <h3>100% Privado y Multiusuario</h3>
