@@ -2238,6 +2238,56 @@
         border-color: rgba(192, 132, 252, 0.65) !important;
       }
     }
+ /* ================= CONTADOR DE ESPECTADORES EN VIVO (PC Y CELULAR) ================= */
+ .viewer-count-pill {
+   display: none;
+   align-items: center;
+   gap: 3px;
+   padding: 2px 6px;
+   border-radius: 99px;
+   background: rgba(34, 197, 94, 0.14);
+   border: 1px solid rgba(34, 197, 94, 0.38);
+   color: #86efac;
+   font-size: 11px;
+   font-weight: 700;
+   font-variant-numeric: tabular-nums;
+   white-space: nowrap;
+   flex-shrink: 0;
+ }
+ .viewer-count-pill.visible {
+   display: inline-flex;
+ }
+ @media (max-width: 768px) {
+   .viewer-count-pill {
+     padding: 1px 5px;
+     font-size: 10px;
+   }
+ }
+    /* ================= CONTADOR DE ESPECTADORES EN VIVO (PC Y CELULAR) ================= */
+    .viewer-count-pill {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.38);
+      color: #86efac;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .viewer-count-pill.visible {
+      display: inline-flex;
+    }
+    @media (max-width: 768px) {
+      .viewer-count-pill {
+        padding: 1px 5px;
+        font-size: 10px;
+      }
+    }
 
   </style>
 </head>
@@ -2501,6 +2551,7 @@
           <span class="input-prefix">twitch.tv/</span>
           <input type="text" id="channelInput" placeholder="canal" />
         </div>
+        <span id="viewersTwitch" class="viewer-count-pill" title="Espectadores en vivo Twitch">👁 0</span>
         <span id="ledTwitch" class="plat-led-dot" title="Estado en vivo Twitch"></span>
       </div>
 
@@ -2518,6 +2569,7 @@
           <span class="input-prefix">youtube.com</span>
           <input type="text" id="ytChannelDisplay" placeholder="sin vincular" readonly style="cursor:default;color:var(--text-primary);" />
         </div>
+        <span id="viewersYoutube" class="viewer-count-pill" title="Espectadores en vivo YouTube">👁 0</span>
         <span id="ledYoutube" class="plat-led-dot" title="Estado en vivo YouTube"></span>
       </div>
 
@@ -2535,6 +2587,7 @@
           <span class="input-prefix">kick.com</span>
           <input type="text" id="kickChannelDisplay" placeholder="sin vincular" readonly style="cursor:default;color:var(--text-primary);" />
         </div>
+        <span id="viewersKick" class="viewer-count-pill" title="Espectadores en vivo Kick">👁 0</span>
         <span id="ledKick" class="plat-led-dot" title="Estado en vivo Kick"></span>
       </div>
 
@@ -2548,6 +2601,7 @@
           <span class="input-prefix">tiktok.com@</span>
           <input type="text" id="tiktokUserInput" placeholder="usuario" />
         </div>
+        <span id="viewersTiktok" class="viewer-count-pill" title="Espectadores en vivo TikTok">👁 0</span>
         <span id="ledTiktok" class="plat-led-dot" title="Estado en vivo TikTok"></span>
       </div>
     </div>
@@ -3535,6 +3589,8 @@
           const label = document.getElementById('ytBtnLabel');
           btn.classList.toggle('connected', !!data.connected);
           label.textContent = data.connected ? 'YT Activo' : 'Activar YT';
+        } else if (data.type === 'tt_viewers') {
+          updateViewerPill('tiktok', data.count);
         }
       };
       backendWs.onclose = () => setTimeout(connectBackend, 4000);
@@ -3780,6 +3836,12 @@
 
         if (titleInput && !titleInput.value && data.title) titleInput.value = data.title;
         if (gameInput && !gameInput.value && data.gameName) gameInput.value = data.gameName;
+   if (data.viewers) {
+     updateViewerPill('twitch', data.viewers.twitch);
+     updateViewerPill('youtube', data.viewers.youtube);
+     updateViewerPill('kick', data.viewers.kick);
+     updateViewerPill('tiktok', data.viewers.tiktok);
+   }
 
         if (data.isLive && data.startedAt) {
           liveStartedAtMs = new Date(data.startedAt).getTime();
@@ -3943,6 +4005,75 @@
       const el = document.getElementById(map[platform]);
       if (el) el.classList.toggle('is-live', !!isLive);
     }
+    function updateViewerPill(platform, count) {
+      const map = {
+        twitch: 'viewersTwitch',
+        youtube: 'viewersYoutube',
+        kick: 'viewersKick',
+        tiktok: 'viewersTiktok'
+      };
+      const el = document.getElementById(map[platform]);
+      if (!el) return;
+      if (count !== null && count !== undefined && !Number.isNaN(Number(count))) {
+        const formatted = Number(count) >= 1000
+          ? `${(Number(count) / 1000).toFixed(1)}k`
+          : String(Number(count));
+        el.textContent = `👁 ${formatted}`;
+        el.classList.add('visible');
+        setPlatformLed(platform, true);
+      } else {
+        el.classList.remove('visible');
+        if (platform !== 'twitch') setPlatformLed(platform, false);
+      }
+    }
+
+    // ================= SONIDO LEVE Y SUTIL EN HOVER DE BOTONES DEL LOGIN =================
+    (function initLoginHoverSounds() {
+      let hoverAudioCtx = null;
+      let lastHoverAt = 0;
+
+      function playSubtleHoverTick(freq = 660) {
+        const nowMs = Date.now();
+        if (nowMs - lastHoverAt < 65) return;
+        lastHoverAt = nowMs;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!hoverAudioCtx) hoverAudioCtx = new AudioCtx();
+          if (hoverAudioCtx.state === 'suspended') hoverAudioCtx.resume();
+
+          const now = hoverAudioCtx.currentTime;
+          const osc = hoverAudioCtx.createOscillator();
+          const gain = hoverAudioCtx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.045);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.028, now + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+
+          osc.connect(gain);
+          gain.connect(hoverAudioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } catch (e) {}
+      }
+
+      const loginBtnFreqs = {
+        twitch: 620,
+        youtube: 680,
+        kick: 740,
+        tiktok: 800
+      };
+
+      document.querySelectorAll('#loginScreen .login-btn').forEach(btn => {
+        const plat = Object.keys(loginBtnFreqs).find(k => btn.classList.contains(k));
+        const freq = loginBtnFreqs[plat] || 660;
+        btn.addEventListener('mouseenter', () => playSubtleHoverTick(freq));
+      });
+    })();
 
     // Sincronizar automáticamente el LED de Twitch con el estado real del cronómetro (Offline vs En Vivo)
     (function watchTwitchLiveLed() {
