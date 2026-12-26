@@ -1053,6 +1053,47 @@ app.post('/api/stream/update', async (req, res) => {
     res.status(500).json({ error: 'Error interno al actualizar el stream.' });
   }
 });
+app.post('/api/raid', async (req, res) => {
+  const tw = req.session.twitch;
+  if (!tw) return res.status(401).json({ error: 'Inicia sesión con Twitch primero.' });
+
+  try {
+    const targetUsername = (req.body.target || '').trim().toLowerCase();
+    if (!targetUsername) {
+      return res.status(400).json({ error: 'Escribe el nombre del canal destino.' });
+    }
+
+    const headers = getTwitchHeaders(tw);
+    const userRes = await fetch(`${TWITCH_HELIX_URL}/users?login=${encodeURIComponent(targetUsername)}`, { headers });
+    const userData = await userRes.json();
+
+    if (!userData.data || userData.data.length === 0) {
+      return res.status(404).json({ error: `No se encontró el canal "${targetUsername}".` });
+    }
+
+    const toBroadcasterId = userData.data[0].id;
+    const displayName = userData.data[0].display_name;
+
+    const raidUrl = `${TWITCH_HELIX_URL}/raids?from_broadcaster_id=${tw.id}&to_broadcaster_id=${toBroadcasterId}`;
+    const raidRes = await fetch(raidUrl, { method: 'POST', headers });
+    const raidData = await raidRes.json();
+
+    if (!raidRes.ok) {
+      return res.status(raidRes.status).json({ error: raidData.message || 'No se pudo iniciar la raid (¿estás en vivo?).' });
+    }
+
+    sendToUserClients(`tw_${tw.id}`, {
+      type: 'activity',
+      platform: 'twitch',
+      title: 'Raid Iniciada',
+      detail: `Enviando raid hacia ${displayName} (cuenta regresiva de 90s)`
+    });
+
+    res.json({ ok: true, target: displayName });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 app.post('/api/raid/now', async (req, res) => {
   const tw = req.session.twitch;
