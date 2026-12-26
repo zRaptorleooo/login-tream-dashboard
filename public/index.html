@@ -2707,6 +2707,53 @@
         animation: none !important;
       }
     }
+    /* ================= HUD / MENÚ DE CONFIGURACIÓN DE VOZ TTS ================= */
+    .tts-settings-popover {
+      position: fixed;
+      top: 118px;
+      left: 16px;
+      width: min(310px, calc(100vw - 24px));
+      background: rgba(15, 15, 24, 0.96);
+      border: 1px solid rgba(192, 132, 252, 0.55);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.92);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 999999;
+    }
+    .tts-settings-popover.open { display: flex; }
+    .tts-settings-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #f3e8ff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 6px;
+    }
+    .tts-control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .tts-control-row select {
+      width: 100%;
+      background: #0b0b12;
+      color: #f5f5f8;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      outline: none;
+    }
+    .tts-slider-line { display: flex; align-items: center; gap: 8px; }
+    .tts-slider-line input[type="range"] { flex: 1; padding: 0; accent-color: #a855f7; }
+    .tts-val-tag { min-width: 36px; text-align: right; font-weight: 700; color: #e9d5ff; }
 
   </style>
 </head>
@@ -3068,6 +3115,7 @@
           <span class="section-title">Chat Multistream</span>
           <button class="btn-ghost btn-test-desktop" onclick="simulateEvents()">Probar</button>
           <button class="btn-ghost icon-tool-btn has-tip" id="btnToggleTTS" data-tip="Activa o desactiva la lectura del chat por voz (TTS)" onclick="toggleTTS()">🔇 TTS</button>
+                    <button class="btn-ghost icon-tool-btn has-tip" id="btnTtsSettings" data-tip="Elegir voz, velocidad y tono del TTS" onclick="toggleTtsSettingsMenu(event)">⚙️</button>
           <button class="btn-ghost icon-tool-btn has-tip" data-tip="Limpiar mensajes del chat" onclick="clearChatFeed()">🧹</button>
                     <div class="pc-viewers-bar" id="pcViewersBar">
             <span id="pcViewersTwitch" class="pc-viewer-pill tw" title="Espectadores en vivo Twitch">
@@ -3228,7 +3276,41 @@
     <button class="mod-btn ban" onclick="executeModAction('ban')">🔨 Banear del canal</button>
   </div>
     <!-- MODAL EDITOR RÁPIDO DE TÍTULO Y CATEGORÍA -->
-  <div class="stream-edit-modal" id="streamEditModal" onclick="if(event.target===this) closeStreamEditModal()">
+    <div class="tts-settings-popover" id="ttsSettingsPopover" onclick="event.stopPropagation()">
+    <div class="tts-settings-title">
+      <span>🎙️ Configurar Voz TTS</span>
+      <span style="cursor:pointer;color:#a1a1b0;" onclick="closeTtsSettingsMenu()">✕</span>
+    </div>
+    <div class="tts-control-row">
+      <label>Voz del narrador</label>
+      <select id="ttsVoiceSelect" onchange="saveTtsPrefs()">
+        <option value="">Automática (Español)</option>
+      </select>
+    </div>
+    <div class="tts-control-row">
+      <label>Velocidad</label>
+      <div class="tts-slider-line">
+        <input type="range" id="ttsRateRange" min="0.7" max="1.5" step="0.05" value="1.05" oninput="updateTtsSliderLabels(); saveTtsPrefs()" />
+        <span class="tts-val-tag" id="ttsRateVal">1.05x</span>
+      </div>
+    </div>
+    <div class="tts-control-row">
+      <label>Tono de voz</label>
+      <div class="tts-slider-line">
+        <input type="range" id="ttsPitchRange" min="0.7" max="1.35" step="0.05" value="1" oninput="updateTtsSliderLabels(); saveTtsPrefs()" />
+        <span class="tts-val-tag" id="ttsPitchVal">1.00</span>
+      </div>
+    </div>
+    <div class="tts-control-row">
+      <label>Volumen</label>
+      <div class="tts-slider-line">
+        <input type="range" id="ttsVolRange" min="0.1" max="1" step="0.05" value="1" oninput="updateTtsSliderLabels(); saveTtsPrefs()" />
+        <span class="tts-val-tag" id="ttsVolVal">100%</span>
+      </div>
+    </div>
+    <button type="button" onclick="testTtsVoice()" style="padding:7px 10px;font-size:12px;">▶ Probar esta voz</button>
+  </div>
+<div class="stream-edit-modal" id="streamEditModal" onclick="if(event.target===this) closeStreamEditModal()">
     <div class="stream-edit-card">
       <h3>
         <span>✏️ Editar Directo</span>
@@ -4161,6 +4243,103 @@
 
     }
 
+    let ttsPrefs = {
+      voiceURI: localStorage.getItem('tts_voice_uri') || '',
+      rate: parseFloat(localStorage.getItem('tts_rate') || '1.05'),
+      pitch: parseFloat(localStorage.getItem('tts_pitch') || '1'),
+      volume: parseFloat(localStorage.getItem('tts_vol') || '1')
+    };
+
+    function populateTtsVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const select = document.getElementById('ttsVoiceSelect');
+      if (!select) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return;
+
+      const esVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith('es'));
+      const otherVoices = voices.filter(v => !(v.lang || '').toLowerCase().startsWith('es'));
+
+      let html = `<option value="">Automática (Español por defecto)</option>`;
+      if (esVoices.length) {
+        html += `<optgroup label="Voces en Español">` + esVoices.map(v =>
+          `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`
+        ).join('') + `</optgroup>`;
+      }
+      if (otherVoices.length) {
+        html += `<optgroup label="Otros idiomas">` + otherVoices.slice(0, 25).map(v =>
+          `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`
+        ).join('') + `</optgroup>`;
+      }
+      select.innerHTML = html;
+      if (ttsPrefs.voiceURI) select.value = ttsPrefs.voiceURI;
+    }
+
+    if ('speechSynthesis' in window) {
+      populateTtsVoices();
+      window.speechSynthesis.onvoiceschanged = populateTtsVoices;
+    }
+
+    function updateTtsSliderLabels() {
+      const r = document.getElementById('ttsRateRange')?.value || '1.05';
+      const p = document.getElementById('ttsPitchRange')?.value || '1';
+      const v = document.getElementById('ttsVolRange')?.value || '1';
+      if (document.getElementById('ttsRateVal')) document.getElementById('ttsRateVal').textContent = `${Number(r).toFixed(2)}x`;
+      if (document.getElementById('ttsPitchVal')) document.getElementById('ttsPitchVal').textContent = Number(p).toFixed(2);
+      if (document.getElementById('ttsVolVal')) document.getElementById('ttsVolVal').textContent = `${Math.round(Number(v) * 100)}%`;
+    }
+
+    function saveTtsPrefs() {
+      ttsPrefs.voiceURI = document.getElementById('ttsVoiceSelect')?.value || '';
+      ttsPrefs.rate = parseFloat(document.getElementById('ttsRateRange')?.value || '1.05');
+      ttsPrefs.pitch = parseFloat(document.getElementById('ttsPitchRange')?.value || '1');
+      ttsPrefs.volume = parseFloat(document.getElementById('ttsVolRange')?.value || '1');
+      localStorage.setItem('tts_voice_uri', ttsPrefs.voiceURI);
+      localStorage.setItem('tts_rate', String(ttsPrefs.rate));
+      localStorage.setItem('tts_pitch', String(ttsPrefs.pitch));
+      localStorage.setItem('tts_vol', String(ttsPrefs.volume));
+    }
+
+    function toggleTtsSettingsMenu(event) {
+      if (event) event.stopPropagation();
+      const pop = document.getElementById('ttsSettingsPopover');
+      if (!pop) return;
+      populateTtsVoices();
+      if (document.getElementById('ttsRateRange')) document.getElementById('ttsRateRange').value = ttsPrefs.rate;
+      if (document.getElementById('ttsPitchRange')) document.getElementById('ttsPitchRange').value = ttsPrefs.pitch;
+      if (document.getElementById('ttsVolRange')) document.getElementById('ttsVolRange').value = ttsPrefs.volume;
+      updateTtsSliderLabels();
+
+      if (event && event.currentTarget) {
+        const rect = event.currentTarget.getBoundingClientRect();
+        pop.style.top = `${Math.min(rect.bottom + 8, window.innerHeight - 280)}px`;
+        pop.style.left = `${Math.max(10, Math.min(rect.left - 80, window.innerWidth - 320))}px`;
+      }
+      pop.classList.toggle('open');
+    }
+
+    function closeTtsSettingsMenu() {
+      document.getElementById('ttsSettingsPopover')?.classList.remove('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#ttsSettingsPopover') && !e.target.closest('#btnTtsSettings')) {
+        closeTtsSettingsMenu();
+      }
+    });
+
+    function testTtsVoice() {
+      if (!('speechSynthesis' in window)) return;
+      saveTtsPrefs();
+      window.speechSynthesis.cancel();
+      isTtsSpeaking = false;
+      ttsQueue = ['Hola, asi suena la voz seleccionada para leer el chat'];
+      const wasEnabled = ttsEnabled;
+      ttsEnabled = true;
+      processNextTts();
+      if (!wasEnabled) setTimeout(() => { ttsEnabled = false; }, 3500);
+    }
+
     function processNextTts() {
       if (!ttsEnabled || isTtsSpeaking || ttsQueue.length === 0) return;
       if (!('speechSynthesis' in window)) return;
@@ -4171,19 +4350,18 @@
       try {
         window.speechSynthesis.resume();
         const utter = new SpeechSynthesisUtterance(nextPhrase);
-        utter.lang = 'es-ES';
-        utter.volume = 1;
-        utter.rate = 1.05;
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (ttsPrefs.voiceURI) {
+          const chosen = voices.find(v => v.voiceURI === ttsPrefs.voiceURI);
+          if (chosen) utter.voice = chosen;
+        }
+        utter.lang = utter.voice?.lang || 'es-ES';
+        utter.volume = ttsPrefs.volume;
+        utter.rate = ttsPrefs.rate;
+        utter.pitch = ttsPrefs.pitch;
 
-        utter.onend = () => {
-          isTtsSpeaking = false;
-          processNextTts();
-        };
-        utter.onerror = () => {
-          isTtsSpeaking = false;
-          processNextTts();
-        };
-
+        utter.onend = () => { isTtsSpeaking = false; processNextTts(); };
+        utter.onerror = () => { isTtsSpeaking = false; processNextTts(); };
         window.speechSynthesis.speak(utter);
       } catch (e) {
         isTtsSpeaking = false;
