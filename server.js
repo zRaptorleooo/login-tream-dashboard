@@ -836,6 +836,25 @@ wss.on('connection', (ws, req) => {
 // ==========================================
 // BUSCADOR DE CANALES PARA RAID (AUTOCOMPLETADO)
 // ==========================================
+app.get('/api/twitch/user-by-id', async (req, res) => {
+  const id = String(req.query.id || '').trim();
+  const tw = req.session.twitch;
+  if (!id || !tw) return res.json({ name: '', avatar: '' });
+  try {
+    const r = await fetch(`${TWITCH_HELIX_URL}/users?id=${encodeURIComponent(id)}`, {
+      headers: getTwitchHeaders(tw)
+    });
+    const d = await r.json();
+    const u = d.data?.[0];
+    res.json({
+      name: u?.display_name || u?.login || '',
+      avatar: u?.profile_image_url || ''
+    });
+  } catch (e) {
+    res.json({ name: '', avatar: '' });
+  }
+});
+
 app.get('/api/raid/search', async (req, res) => {
   const tw = req.session.twitch;
   if (!tw) return res.json({ channels: [] });
