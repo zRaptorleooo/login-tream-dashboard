@@ -4027,20 +4027,31 @@
       }
     }
 
-    // ================= SONIDO LEVE Y SUTIL EN HOVER DE BOTONES DEL LOGIN =================
+    // ================= SONIDO LEVE Y SUTIL EN HOVER / TOQUE DE BOTONES DEL LOGIN =================
     (function initLoginHoverSounds() {
       let hoverAudioCtx = null;
       let lastHoverAt = 0;
+
+      function unlockAudioCtx() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!hoverAudioCtx) hoverAudioCtx = new AudioCtx();
+          if (hoverAudioCtx.state === 'suspended') hoverAudioCtx.resume();
+        } catch (e) {}
+      }
+
+      ['pointerdown', 'keydown', 'touchstart'].forEach(evt => {
+        window.addEventListener(evt, unlockAudioCtx, { once: true, passive: true });
+      });
 
       function playSubtleHoverTick(freq = 660) {
         const nowMs = Date.now();
         if (nowMs - lastHoverAt < 65) return;
         lastHoverAt = nowMs;
         try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          if (!hoverAudioCtx) hoverAudioCtx = new AudioCtx();
-          if (hoverAudioCtx.state === 'suspended') hoverAudioCtx.resume();
+          unlockAudioCtx();
+          if (!hoverAudioCtx || hoverAudioCtx.state !== 'running') return;
 
           const now = hoverAudioCtx.currentTime;
           const osc = hoverAudioCtx.createOscillator();
@@ -4072,6 +4083,7 @@
         const plat = Object.keys(loginBtnFreqs).find(k => btn.classList.contains(k));
         const freq = loginBtnFreqs[plat] || 660;
         btn.addEventListener('mouseenter', () => playSubtleHoverTick(freq));
+        btn.addEventListener('pointerdown', () => playSubtleHoverTick(freq));
       });
     })();
 
