@@ -627,6 +627,11 @@ app.post('/api/tiktok/connect', async (req, res) => {
         detail: `${data.nickname || data.uniqueId} te siguió`
       });
     });
+ tiktokLive.on('roomUser', (data) => {
+   if (data.viewerCount !== undefined) {
+     sendToUserClients(userKey, { type: 'tt_viewers', count: Number(data.viewerCount) });
+   }
+ });
 
     tiktokLive.on('disconnected', () => {
       activeTikTokConnections.delete(userKey);
@@ -880,25 +885,34 @@ app.get('/api/raid/search', async (req, res) => {
   }
 });
 // ==========================================
-// ESTADO / DURACIÓN DEL DIRECTO (TWITCH Y YOUTUBE)
+// ESTADO, DURACIÓN Y ESPECTADORES EN VIVO (4 PLATAFORMAS)
 // ==========================================
 app.get('/api/stream/status', async (req, res) => {
   const tw = req.session.twitch;
   const yt = req.session.youtube;
+  const kk = req.session.kick;
   let startedAt = null;
   let platform = null;
   let title = '';
   let gameName = '';
 
+  const viewers = {
+    twitch: null,
+    youtube: null,
+    kick: null,
+    tiktok: null
+  };
+
   try {
+    // 1. Twitch
     if (tw) {
       const headers = getTwitchHeaders(tw);
       const [sRes, cRes] = await Promise.all([
         fetch(`${TWITCH_HELIX_URL}/streams?user_id=${tw.id}`, { headers }),
         fetch(`${TWITCH_HELIX_URL}/channels?broadcaster_id=${tw.id}`, { headers })
       ]);
-      const sData = await sRes.json();
-      const cData = await cRes.json();
+      const sData = await sRes.json().catch(() => ({}));
+      const cData = await cRes.json().catch(() => ({}));
       if (cData.data && cData.data[0]) {
         title = cData.data[0].title || '';
         gameName = cData.data[0].game_name || '';
@@ -906,28 +920,70 @@ app.get('/api/stream/status', async (req, res) => {
       if (sData.data && sData.data[0]) {
         startedAt = sData.data[0].started_at;
         platform = 'twitch';
+        viewers.twitch = Number(sData.data[0].viewer_count ?? 0);
       }
     }
 
-    if (!startedAt && yt && yt.accessToken) {
+    // 2. YouTube
+    if (yt && yt.accessToken) {
       const ytBase = ['https:/', 'googleapis.com', 'youtube', 'v3'].join('/');
       const bRes = await fetch(`${ytBase}/liveBroadcasts?part=snippet,status&broadcastStatus=active&broadcastType=all`, {
         headers: { Authorization: `Bearer ${yt.accessToken}` }
       });
       if (bRes.ok) {
-        const bData = await bRes.json();
+        const bData = await bRes.json().catch(() => ({}));
         const active = (bData.items || [])[0];
-        if (active && active.snippet?.actualStartTime) {
-          startedAt = active.snippet.actualStartTime;
-          platform = 'youtube';
-          if (!title) title = active.snippet.title || '';
+        if (active) {
+          if (!startedAt && active.snippet?.actualStartTime) {
+            startedAt = active.snippet.actualStartTime;
+            platform = 'youtube';
+          }
+          if (!title) title = active.snippet?.title || '';
+
+          const vRes = await fetch(`${ytBase}/videos?part=liveStreamingDetails&id=${active.id}`, {
+            headers: { Authorization: `Bearer ${yt.accessToken}` }
+          });
+          if (vRes.ok) {
+            const vData = await vRes.json().catch(() => ({}));
+            const concurrent = vData.items?.[0]?.liveStreamingDetails?.concurrentViewers;
+            viewers.youtube = concurrent !== undefined ? Number(concurrent) : 0;
+          }
         }
       }
     }
 
-    res.json({ isLive: !!startedAt, startedAt, platform, title, gameName });
+    // 3. Kick
+    if (kk && kk.accessToken) {
+      try {
+        const kickApiBase = ['https:/', 'api' + '.' + 'kick.com', 'public', 'v1'].join('/');
+        const kRes = await fetch(`${kickApiBase}/channels?broadcaster_user_id=${Number(kk.id)}`, {
+          headers: { Authorization: `Bearer ${kk.accessToken}` }
+        });
+        if (kRes.ok) {
+          const kData = await kRes.json().catch(() => ({}));
+          const ch = (kData.data || [])[0];
+          if (ch && ch.stream?.is_live) {
+            viewers.kick = Number(ch.stream.viewer_count ?? 0);
+            if (!startedAt && ch.stream.start_time) {
+              startedAt = ch.stream.start_time;
+              platform = 'kick';
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    // 4. TikTok Live (si hay conexión activa)
+    const userKey = tw ? `tw_${tw.id}` : yt ? `yt_${yt.id}` : kk ? `kk_${kk.id}` : `tt_${req.session.tiktok?.id || ''}`;
+    const ttConn = activeTikTokConnections.get(userKey);
+    if (ttConn && ttConn.roomInfo) {
+      const count = ttConn.roomInfo?.user_count ?? ttConn.roomInfo?.data?.user_count;
+      if (count !== undefined) viewers.tiktok = Number(count);
+    }
+
+    res.json({ isLive: !!startedAt, startedAt, platform, title, gameName, viewers });
   } catch (err) {
-    res.json({ isLive: false, startedAt: null, title, gameName });
+    res.json({ isLive: false, startedAt: null, title, gameName, viewers });
   }
 });
 
