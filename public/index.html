@@ -2522,6 +2522,36 @@
         z-index: 10 !important;
       }
     }
+    /* ================= ANIMACIÓN FLUIDA DE ENTRADA EN ESPECTADORES Y ESTADOS VACÍOS ================= */
+    @keyframes viewerPillPopIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.72) translateX(-6px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateX(0);
+      }
+    }
+
+    .viewer-count-pill.visible {
+      animation: viewerPillPopIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    }
+
+    @keyframes emptyStateFadeIn {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.96);
+      }
+      100% {
+        opacity: 0.72;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .empty-state {
+      animation: emptyStateFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    }
 
   </style>
 </head>
@@ -3880,10 +3910,10 @@
 
 
       try {
-        updateViewerPill('twitch', 128);
-        updateViewerPill('youtube', 84);
-        updateViewerPill('kick', 62);
-        updateViewerPill('tiktok', 215);
+        setTimeout(() => updateViewerPill('twitch', 128), 40);
+        setTimeout(() => updateViewerPill('youtube', 84), 100);
+        setTimeout(() => updateViewerPill('kick', 62), 160);
+        setTimeout(() => updateViewerPill('tiktok', 215), 220);
 
         const pill = document.getElementById('streamTimerPill');
         const txt = document.getElementById('streamTimerText');
@@ -3891,17 +3921,17 @@
         if (txt && txt.textContent === 'Offline') txt.textContent = '00:12:34';
 
         addChatMessage('twitch', 'ViewerTwitch', '#a855f7', 'Probando chat de Twitch LUL', 'broadcaster/1,subscriber/12');
-        addChatMessage('youtube', 'ViewerYT', '#ff4d6d', 'Saludos desde YouTube 🔥', '', ['member']);
-        addChatMessage('kick', 'ViewerKick', '#53FC18', '¡Vamooos ese directo en Kick! 💚', '', ['subscriber']);
-        addChatMessage('tiktok', 'ViewerTikTok', '#25F4EE', '¡Hola desde el live de TikTok! ✨', '', ['gifter']);
+        setTimeout(() => addChatMessage('youtube', 'ViewerYT', '#ff4d6d', 'Saludos desde YouTube 🔥', '', ['member']), 90);
+        setTimeout(() => addChatMessage('kick', 'ViewerKick', '#53FC18', '¡Vamooos ese directo en Kick! 💚', '', ['subscriber']), 180);
+        setTimeout(() => addChatMessage('tiktok', 'ViewerTikTok', '#25F4EE', '¡Hola desde el live de TikTok! ✨', '', ['gifter']), 270);
 
         addActivity('twitch', 'Nuevo Follow', 'NuevoSeguidor te ha seguido');
-        addActivity('twitch', '¡500 Bits!', 'AlexPro: ¡Buen stream!');
-        addActivity('twitch', 'Canje: NekoArc', 'ViewerTwitch canjeó (400 pts)');
-        addActivity('twitch', '¡Raid Entrante!', 'StreamerAmigo llegó con 45 viewers');
-        addActivity('youtube', 'Super Chat $5.00', 'FanYT: ¡Sigue así!');
-        addActivity('kick', 'Nueva Sub en Kick', 'KickFan se suscribió al canal');
-        addActivity('tiktok', 'Regalo TikTok (100 💎)', 'TikTokFan envió 1x Rosa Galáctica');
+        setTimeout(() => addActivity('twitch', '¡500 Bits!', 'AlexPro: ¡Buen stream!'), 80);
+        setTimeout(() => addActivity('twitch', 'Canje: NekoArc', 'ViewerTwitch canjeó (400 pts)'), 160);
+        setTimeout(() => addActivity('twitch', '¡Raid Entrante!', 'StreamerAmigo llegó con 45 viewers'), 240);
+        setTimeout(() => addActivity('youtube', 'Super Chat $5.00', 'FanYT: ¡Sigue así!'), 320);
+        setTimeout(() => addActivity('kick', 'Nueva Sub en Kick', 'KickFan se suscribió al canal'), 400);
+        setTimeout(() => addActivity('tiktok', 'Regalo TikTok (100 💎)', 'TikTokFan envió 1x Rosa Galáctica'), 480);
       } catch (err) {
         console.error('Error en Probar:', err);
       }
