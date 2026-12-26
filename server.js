@@ -176,6 +176,7 @@ app.get('/auth/twitch', (req, res) => {
     'chat:edit',
     'user:write:chat',
     'user:read:emotes',
+    'user:read:follows',
     'moderator:read:followers',
     'bits:read',
     'channel:read:redemptions',
@@ -845,7 +846,7 @@ app.get('/api/raid/search', async (req, res) => {
   try {
     // Si no ha escrito nada, mostrar canales que sigue y están en vivo
     if (!q) {
-      const folRes = await fetch(`${TWITCH_HELIX_URL}/streams/followed?user_id=${tw.id}&first=8`, { headers });
+   const folRes = await fetch(`${TWITCH_HELIX_URL}/streams/followed?user_id=${tw.id}&first=20`, { headers });
       if (!folRes.ok) return res.json({ channels: [] });
       const folData = await folRes.json();
       const ids = (folData.data || []).map(s => `id=${s.user_id}`).join('&');
