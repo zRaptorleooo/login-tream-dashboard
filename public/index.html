@@ -3596,17 +3596,56 @@
       backendWs.onclose = () => setTimeout(connectBackend, 4000);
     }
 
-    function simulateEvents() {
-      try {
-        setPlatformLed('twitch', true);
-        setPlatformLed('youtube', true);
-        setPlatformLed('kick', true);
-        setPlatformLed('tiktok', true);
+    let isSimulationActive = false;
 
-        addChatMessage('twitch', 'ViewerTwitch', '#a855f7', 'Probando chat de Twitch LUL', '', '');
-        addChatMessage('youtube', 'ViewerYT', '#ff4d6d', 'Saludos desde YouTube 🔥', '', '');
-        addChatMessage('kick', 'ViewerKick', '#53FC18', '¡Vamooos ese directo en Kick! 💚', '', '');
-        addChatMessage('tiktok', 'ViewerTikTok', '#25F4EE', '¡Hola desde el live de TikTok! ✨', '', '');
+    function simulateEvents() {
+      const simBtn = document.querySelector('button[onclick="simulateEvents()"]');
+
+      if (isSimulationActive) {
+        isSimulationActive = false;
+        if (simBtn) {
+          simBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg> Probar`;
+          simBtn.style.borderColor = '';
+          simBtn.style.color = '';
+        }
+
+        clearChatFeed();
+        clearActivityFeed();
+        updateViewerPill('twitch', null);
+        updateViewerPill('youtube', null);
+        updateViewerPill('kick', null);
+        updateViewerPill('tiktok', null);
+        setPlatformLed('twitch', false);
+        setPlatformLed('youtube', false);
+        setPlatformLed('kick', false);
+        setPlatformLed('tiktok', false);
+
+        if (typeof refreshStreamStatus === 'function') refreshStreamStatus();
+        return;
+      }
+
+      isSimulationActive = true;
+      if (simBtn) {
+        simBtn.innerHTML = `⏹ Salir Prueba`;
+        simBtn.style.borderColor = 'rgba(248, 113, 113, 0.7)';
+        simBtn.style.color = '#fca5a5';
+      }
+
+      try {
+        updateViewerPill('twitch', 128);
+        updateViewerPill('youtube', 84);
+        updateViewerPill('kick', 62);
+        updateViewerPill('tiktok', 215);
+
+        const pill = document.getElementById('streamTimerPill');
+        const txt = document.getElementById('streamTimerText');
+        if (pill) pill.classList.add('is-live');
+        if (txt && txt.textContent === 'Offline') txt.textContent = '00:12:34';
+
+        addChatMessage('twitch', 'ViewerTwitch', '#a855f7', 'Probando chat de Twitch LUL', 'broadcaster/1,subscriber/12');
+        addChatMessage('youtube', 'ViewerYT', '#ff4d6d', 'Saludos desde YouTube 🔥', '', ['member']);
+        addChatMessage('kick', 'ViewerKick', '#53FC18', '¡Vamooos ese directo en Kick! 💚', '', ['subscriber']);
+        addChatMessage('tiktok', 'ViewerTikTok', '#25F4EE', '¡Hola desde el live de TikTok! ✨', '', ['gifter']);
 
         addActivity('twitch', 'Nuevo Follow', 'NuevoSeguidor te ha seguido');
         addActivity('twitch', '¡500 Bits!', 'AlexPro: ¡Buen stream!');
