@@ -4037,7 +4037,7 @@
       }
       clearTimeout(reconnectTimer);
 
-      chatList.innerHTML = '';
+         clearChatFeed();
       document.getElementById('channelLabel').textContent = `#${channel}`;
       ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
 
@@ -4913,6 +4913,8 @@
         errBox.style.display = 'block';
         window.history.replaceState({}, document.title, '/');
       }
+     if (!document.querySelector('#chatList .chat-msg')) clearChatFeed();
+     if (!document.querySelector('#activityList .activity-card')) clearActivityFeed();
 
       try {
         const res = await fetch('/api/me');
@@ -5016,7 +5018,8 @@
                 connectBackend();
         if (me.kick) connectKickLive(false);
         startStreamStatusTracker();
-
+        if (!document.querySelector('#chatList .chat-msg')) clearChatFeed();
+        if (!document.querySelector('#activityList .activity-card')) clearActivityFeed();
       } catch (e) {
         document.getElementById('loginScreen').style.display = 'flex';
       }
