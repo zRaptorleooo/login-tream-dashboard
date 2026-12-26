@@ -2453,6 +2453,21 @@
         padding: 2px 5px !important;
       }
     }
+    /* ================= MOSTRAR LISTA DESPLEGABLE DE RAID EN CELULAR ================= */
+    @media (max-width: 899px) {
+      body:not(.mobile-header-collapsed) header,
+      body:not(.mobile-header-collapsed) header > .control-group.right {
+        overflow: visible !important;
+      }
+
+      .raid-suggestions {
+        min-width: 0 !important;
+        width: 100% !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 999999 !important;
+      }
+    }
 
   </style>
 </head>
