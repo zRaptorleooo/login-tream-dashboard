@@ -2654,6 +2654,54 @@
         -webkit-backdrop-filter: none !important;
       }
     }
+    /* ================= MODO ULTRA-FLUIDO 60/120 FPS PARA MOTO G06 / MÓVIL ================= */
+    @media (max-width: 899px) {
+      /* 1. Quitar blur y sombras múltiples pesadas que frenan la GPU móvil */
+      header, .panel, .panel-header, .chat-input-bar, .chat-msg, .activity-card,
+      .stream-edit-card, .mod-popover, .emote-picker-popup, .raid-suggestions {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        box-shadow: none !important;
+      }
+
+      /* 2. Ocultar / Mostrar controles arriba usando solo GPU (opacity + transform, cero lag de max-height) */
+      header {
+        transition: none !important;
+      }
+      #platformsGroup,
+      header > .control-group.right {
+        max-height: none !important;
+        transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        will-change: transform, opacity;
+      }
+      body.mobile-header-collapsed #platformsGroup,
+      body.mobile-header-collapsed header > .control-group.right {
+        display: none !important;
+      }
+
+      /* 3. Salida rápida en Probar / Salir Prueba usando solo transform + opacity (sin recalcular max-height) */
+      @keyframes feedExitOutFast {
+        0% {
+          opacity: 1;
+          transform: translateX(0);
+        }
+        100% {
+          opacity: 0;
+          transform: translateX(-14px);
+        }
+      }
+      .chat-msg.feed-item-exit,
+      .activity-card.feed-item-exit {
+        animation: feedExitOutFast 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+        will-change: transform, opacity;
+      }
+
+      /* 4. Pausar animaciones infinitas de fondo en móvil para ahorrar CPU/batería */
+      .empty-state-icon,
+      .plat-led-dot.is-live {
+        animation: none !important;
+      }
+    }
 
   </style>
 </head>
