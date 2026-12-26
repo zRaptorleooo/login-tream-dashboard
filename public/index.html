@@ -2664,20 +2664,25 @@
         box-shadow: none !important;
       }
 
-      /* 2. Ocultar / Mostrar controles arriba usando solo GPU (opacity + transform, cero lag de max-height) */
-      header {
-        transition: none !important;
-      }
-      #platformsGroup,
-      header > .control-group.right {
-        max-height: none !important;
-        transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
-        will-change: transform, opacity;
-      }
-      body.mobile-header-collapsed #platformsGroup,
-      body.mobile-header-collapsed header > .control-group.right {
-        display: none !important;
-      }
+   /* 2. Animación rápida por GPU (opacity + transform) sin recalcular max-height */
+   #platformsGroup,
+   header > .control-group.right {
+     max-height: none !important;
+     opacity: 1;
+     transform: translateY(0);
+     transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+     will-change: transform, opacity;
+   }
+   body.mobile-header-animating-out #platformsGroup,
+   body.mobile-header-animating-out header > .control-group.right {
+     opacity: 0 !important;
+     transform: translateY(-10px) !important;
+     pointer-events: none !important;
+   }
+   body.mobile-header-collapsed #platformsGroup,
+   body.mobile-header-collapsed header > .control-group.right {
+     display: none !important;
+   }
 
       /* 3. Salida rápida en Probar / Salir Prueba usando solo transform + opacity (sin recalcular max-height) */
       @keyframes feedExitOutFast {
@@ -4423,20 +4428,33 @@
  }
 
     // ================= OCULTAR / MOSTRAR BARRA SUPERIOR EN CELULAR =================
-    function toggleMobileHeader() {
-      const isCollapsed = document.body.classList.toggle('mobile-header-collapsed');
-      const btn = document.getElementById('btnToggleMobileHeader');
-      if (btn) {
-        btn.textContent = isCollapsed ? '▼ Mostrar controles' : '▲ Ocultar';
-      }
-      localStorage.setItem('mobile_header_collapsed', isCollapsed ? '1' : '0');
-    }
+ function toggleMobileHeader() {
+   const btn = document.getElementById('btnToggleMobileHeader');
+   const isCurrentlyCollapsed = document.body.classList.contains('mobile-header-collapsed');
 
-    if (localStorage.getItem('mobile_header_collapsed') === '1') {
-      document.body.classList.add('mobile-header-collapsed');
-      const btnHdr = document.getElementById('btnToggleMobileHeader');
-      if (btnHdr) btnHdr.textContent = '▼ Mostrar controles';
-    }
+   if (!isCurrentlyCollapsed) {
+     // 1. Animar salida suave (180ms) y luego colapsar sin lag
+     document.body.classList.add('mobile-header-animating-out');
+     if (btn) btn.textContent = '▼ Mostrar controles';
+     localStorage.setItem('mobile_header_collapsed', '1');
+     setTimeout(() => {
+       document.body.classList.remove('mobile-header-animating-out');
+       document.body.classList.add('mobile-header-collapsed');
+     }, 180);
+   } else {
+     // 2. Mostrar primero invisible y animar entrada suave
+     document.body.classList.add('mobile-header-animating-out');
+     document.body.classList.remove('mobile-header-collapsed');
+     if (btn) btn.textContent = '▲ Ocultar';
+     localStorage.setItem('mobile_header_collapsed', '0');
+     requestAnimationFrame(() => {
+       requestAnimationFrame(() => {
+         document.body.classList.remove('mobile-header-animating-out');
+       });
+     });
+   }
+ }
+    
         // ================= SCROLL FLUIDO Y ANIMACIONES DE PORTADA =================
     function scrollToLandingSection(targetId) {
       const container = document.getElementById('loginScreen');
